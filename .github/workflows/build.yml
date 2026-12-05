@@ -26,40 +26,66 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install required SDK packages
+      - name: Configure Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+          set -x
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "Using SDK: $SDK"
+          ls "$SDK" || true
+          if [ -d "$SDK/cmdline-tools/latest/bin" ]; then
+            export PATH="$SDK/cmdline-tools/latest/bin:$PATH"
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null 2>&1 || true
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK/platforms" || true
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Make gradlew executable
         run: chmod +x gradlew
 
       - name: Unit tests (parser, merger, Excel writer)
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon 2>&1 | tee build-log.txt
 
       - name: Build APKs (debug + release)
-        run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee -a build-log.txt
 
       - name: Verify generated Excel sample with openpyxl
         run: |
           python3 -m pip install --quiet openpyxl
           ls -la app/build/sample-output || true
-          python3 scripts/verify_xlsx.py app/build/sample-output/*.xlsx
+          python3 scripts/verify_xlsx.py app/build/sample-output/*.xlsx | tee -a build-log.txt
 
       - name: Collect APKs
         run: |
           mkdir -p artifacts
           cp app/build/outputs/apk/debug/app-debug.apk artifacts/ORDERLIST-AI-debug.apk || true
           cp app/build/outputs/apk/release/app-release.apk artifacts/ORDERLIST-AI-release.apk || true
-          ls -la artifacts
+          ls -la artifacts | tee -a build-log.txt
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-log.txt
+          if-no-files-found: warn
 
       - name: Upload APK artifacts
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ORDERLIST-AI-APK
@@ -67,6 +93,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Excel sample
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ORDERLIST-AI-excel-sample
