@@ -13,3 +13,6 @@ local.properties
 /app/schemas/
 /app/build
 .ci/
+node_modules/
+server/.env
+server/npm-debug.log
