@@ -1,6 +1,7 @@
 package com.orderlist.ai.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -78,6 +79,8 @@ fun OrderListApp(container: AppContainer) {
     }
 
     Scaffold(
+        // Each destination handles its own status bar inset (TopAppBar or statusBarsPadding).
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (currentRoute in topDestinations.map { it.route }) {
                 NavigationBar {
