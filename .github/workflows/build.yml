@@ -7,11 +7,35 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  server:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run backend tests
+        run: npm test
+
   build:
     name: Build & Test
     runs-on: ubuntu-latest
@@ -58,6 +82,25 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon 2>&1 | tee build-log.txt
 
+      - name: Unit test summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a build-log.txt
+          import glob, xml.etree.ElementTree as ET
+          total = failures = skipped = 0
+          rows = []
+          for path in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
+              root = ET.parse(path).getroot()
+              tests = int(root.get('tests', 0))
+              bad = int(root.get('failures', 0)) + int(root.get('errors', 0))
+              skip = int(root.get('skipped', 0))
+              total += tests; failures += bad; skipped += skip
+              rows.append((root.get('name', path), tests, bad, skip))
+          for name, tests, bad, skip in rows:
+              print(f"  {name}: {tests} tests, {bad} failed, {skip} skipped")
+          print(f"UNIT TESTS TOTAL: {total} run, {failures} failed, {skipped} skipped")
+          PY
+
       - name: Build APKs (debug + release)
         run: |
           set -o pipefail
@@ -75,6 +118,36 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk artifacts/ORDERLIST-AI-debug.apk || true
           cp app/build/outputs/apk/release/app-release.apk artifacts/ORDERLIST-AI-release.apk || true
           ls -la artifacts | tee -a build-log.txt
+
+      - name: Publish diagnostic log to branch (failure only)
+        if: failure() && github.ref_type == 'branch' && github.ref_name == 'arena/93971a54-auto-excel-custommer-toko-cosm'
+        run: |
+          git config user.name "orderlist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p .ci
+          {
+            echo "# CI diagnostic log"
+            echo "run: $GITHUB_RUN_ID"
+            echo ""
+            echo '```'
+            tail -c 120000 build-log.txt 2>/dev/null || echo "no build-log.txt produced"
+            echo '```'
+          } > .ci/last-failure.log
+          git add -f .ci/last-failure.log
+          git commit -m "ci: diagnostic log for run $GITHUB_RUN_ID [skip ci]" || true
+          git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          echo "published"
+
+      - name: Verify APK signature and contents
+        run: |
+          BT="${ANDROID_HOME}/build-tools/35.0.0"
+          for apk in artifacts/*.apk; do
+            [ -f "$apk" ] || continue
+            echo "== $apk" | tee -a build-log.txt
+            ls -lh "$apk" | tee -a build-log.txt
+            "$BT/apksigner" verify --print-certs "$apk" 2>&1 | head -8 | tee -a build-log.txt
+            unzip -l "$apk" 2>/dev/null | tail -2 | tee -a build-log.txt
+          done
 
       - name: Upload build log
         if: always()

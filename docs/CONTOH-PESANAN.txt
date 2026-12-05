@@ -1,0 +1,51 @@
+CONTOH 1 - format asli dari WhatsApp (dipakai di unit test)
+===========================================================
+♥️SANDAL CROSS 7 CM
+✨BLUE
+36 - 37 = 1
+✨ Burgandy
+34 - 35 = 1
+36 - 37 = 2
+✨ BEIGE
+36 - 37 = 1
+40 - 41 = 1
+✨Nude / Khaki
+36 - 37 = 1
+✨Putih
+38 - 39 = 1
+40 - 41 = 1
+❤️SANDAL CROCS ANAK POLKA
+✨TOSCA
+34-35 = 1
+❤️SANDAL CROCS GESPER CEPER
+✨PINK
+38 - 39 = 1
+
+CONTOH 2 - berantakan: spasi, kapital, timestamp, satuan
+=========================================================
+[05/12/2025, 10:21] Bu Iin: ❤️  sandal cross 7cm
+[05/12/2025, 10:21] Bu Iin: ✨ biru
+[05/12/2025, 10:21] Bu Iin: 36-37=1
+[05/12/2025, 10:21] Bu Iin: 38 -39   =   2 pcs
+05/12/25 10.23 - Bu Iin: ✨ PINK
+05/12/25 10.23 - Bu Iin: 40/41 : 3
+05/12/25 10.24 - Bu Iin: tolong dikirim cepat ya kak
+
+Hasil yang diharapkan:
+- SANDAL CROSS 7CM : BIRU 36-37=1, 38-39=2 ; PINK 40-41=3
+- Baris "tolong dikirim..." masuk Data Perlu Diperiksa (bukan dibuang)
+
+CONTOH 3 - data belum lengkap
+=============================
+❤️SANDAL BARU
+✨WARNA ANEH
+36-37 = 2
+40-41 =
+❤️SANDAL LAIN
+✨MERAH
+36-37 = 0
+
+Hasil yang diharapkan:
+- 40-41 tanpa qty  -> qty null, ditandai "Qty belum terbaca" (tidak dikarang)
+- qty 0            -> qty null, ditandai "Perlu diperiksa"
+- WARNA ANEH       -> ditandai WARNA BARU + saran typo bila mirip warna umum

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: orderlist-ai-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node src/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_TOKEN
+        sync: false
+      - key: RATE_LIMIT_MAX
+        value: "60"

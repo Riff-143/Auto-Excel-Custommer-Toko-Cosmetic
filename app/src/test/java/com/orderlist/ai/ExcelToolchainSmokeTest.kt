@@ -42,7 +42,8 @@ class ExcelToolchainSmokeTest {
             assertEquals("DAFTAR KEBUTUHAN BELANJA", sheet.getRow(0).getCell(0).stringCellValue)
             assertEquals("36-37", sheet.getRow(3).getCell(1).stringCellValue)
             assertEquals(2.0, sheet.getRow(3).getCell(2).numericCellValue, 0.001)
-            assertTrue(sheet.getRow(0).getCell(0).cellStyle.font.bold)
+            val titleCell = sheet.getRow(0).getCell(0)
+            assertTrue(poi.getFontAt(titleCell.cellStyle.fontIndexAsInt).bold)
         }
     }
 }
