@@ -236,6 +236,9 @@ class AnalyzingViewModel(
                     customerName = currentDraft.customerName.ifBlank { result.analysis.customerName },
                 )
                 val orderId = orders.saveNew(analysis)
+                if (config.autoSaveCatalog && (analysis.newModelCount > 0 || analysis.newColorCount > 0)) {
+                    catalog.rememberAnalysis(analysis)
+                }
                 _state.value = _state.value.copy(
                     running = false,
                     orderId = orderId,

@@ -119,6 +119,35 @@ jobs:
           git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
           echo "published"
 
+      - name: Verify APK signature and contents
+        run: |
+          BT="${ANDROID_HOME}/build-tools/35.0.0"
+          for apk in artifacts/*.apk; do
+            [ -f "$apk" ] || continue
+            echo "== $apk" | tee -a build-log.txt
+            ls -lh "$apk" | tee -a build-log.txt
+            "$BT/apksigner" verify --print-certs "$apk" 2>&1 | head -8 | tee -a build-log.txt
+            unzip -l "$apk" 2>/dev/null | tail -2 | tee -a build-log.txt
+          done
+
+      - name: Publish build report to branch (success)
+        if: success() && github.ref_type == 'branch' && github.ref_name == 'arena/93971a54-auto-excel-custommer-toko-cosm'
+        run: |
+          git config user.name "orderlist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p .ci
+          {
+            echo "# CI build report"
+            echo "run: $GITHUB_RUN_ID"
+            echo ""
+            echo '```'
+            tail -c 60000 build-log.txt 2>/dev/null || echo "no build-log.txt"
+            echo '```'
+          } > .ci/last-build.log
+          git add -f .ci/last-build.log
+          git commit -m "ci: build report for run $GITHUB_RUN_ID [skip ci]" || true
+          git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

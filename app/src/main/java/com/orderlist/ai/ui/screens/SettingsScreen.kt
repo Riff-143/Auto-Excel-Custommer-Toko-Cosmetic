@@ -131,6 +131,21 @@ fun SettingsScreen(
                     tone = if (result.startsWith("Terhubung")) BannerTone.INFO else BannerTone.ERROR,
                 )
             }
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Simpan model & warna baru otomatis", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Model/warna baru langsung masuk katalog setelah analisis.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = state.settings.autoSaveCatalog,
+                    onCheckedChange = viewModel::updateAutoCatalog,
+                )
+            }
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.Top) {
                 Icon(
