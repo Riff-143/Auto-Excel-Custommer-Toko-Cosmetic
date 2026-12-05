@@ -275,7 +275,7 @@ Server juga memvalidasi ulang jawaban model (tipe data, batas qty, duplikat, bar
 ## 7. Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest      # 40+ unit test domain & Excel
+./gradlew :app:testDebugUnitTest      # 43 unit test (domain, Excel, AI, Robolectric)
 cd server && npm test                 # 14 test backend
 ```
 Cakupan unit test:
@@ -286,6 +286,9 @@ Cakupan unit test:
 - `ExcelExporterTest` — file dibuka ulang dengan Apache POI: judul, customer, model, total,
   merged cells, sheet ringkasan, sheet pemeriksaan, nama file aman.
 - `AiIntegrationTest` — MockWebServer: endpoint, header token, error 401, server mati.
+- `AppSmokeTest` (Robolectric) — Room benar-benar terbuka & menyimpan pesanan di SQLite,
+  berkas Excel tertulis ke penyimpanan aplikasi, dan FileProvider menghasilkan URI `content://`
+  yang bisa dibaca balik.
 - CI juga memvalidasi `.xlsx` memakai **openpyxl** (`scripts/verify_xlsx.py`).
 
 ---
