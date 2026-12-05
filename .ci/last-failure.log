@@ -1,5 +1,5 @@
 # CI diagnostic log
-run: 47575405157
+run: 47575821813
 
 ```
 Downloading https://services.gradle.org/distributions/gradle-8.9-bin.zip
@@ -39,12 +39,10 @@ Daemon will be stopped at the end of the build
 > Task :app:kspDebugKotlin
 
 > Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:68:41 Unresolved reference 'updateItem'.
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:68:112 Cannot infer type for this parameter. Please specify it explicitly.
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:69:34 Unresolved reference 'copy'.
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:70:46 Unresolved reference 'flags'.
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:71:52 Unresolved reference 'note'.
-e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/domain/analysis/AnalysisMerger.kt:71:73 Unresolved reference 'qty'.
+e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/excel/ExcelExporter.kt:281:12 Unresolved reference 'setDimension'.
+e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/excel/ExcelExporter.kt:378:12 Unresolved reference 'setDimension'.
+e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/excel/ExcelExporter.kt:422:32 Unresolved reference 'add'.
+e: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/main/java/com/orderlist/ai/excel/ExcelExporter.kt:493:12 Unresolved reference 'setDimension'.
 
 FAILURE: Build failed with an exception.
 
@@ -253,6 +251,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 2m 10s
+BUILD FAILED in 1m 49s
 18 actionable tasks: 18 executed
 ```
