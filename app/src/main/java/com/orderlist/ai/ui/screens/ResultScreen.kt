@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -150,7 +151,7 @@ fun ResultScreen(
                 },
                 actions = {
                     IconButton(onClick = viewModel::saveCatalog) {
-                        Icon(Icons.Filled.Add, contentDescription = "Simpan model & warna ke katalog")
+                        Icon(Icons.Filled.BookmarkAdd, contentDescription = "Simpan model & warna ke katalog")
                     }
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = "Hapus pesanan")
@@ -510,6 +511,14 @@ private fun CustomerHeader(analysis: OrderAnalysis, onEditName: () -> Unit, onRe
                 container = status.validContainer,
                 content = status.valid,
             )
+            val validRows = analysis.models.sumOf { model ->
+                model.colors.sumOf { color -> color.items.count { !it.needsReview && (it.qty ?: 0) > 0 } }
+            }
+            StatusBadge(
+                text = "$validRows valid",
+                container = status.validContainer,
+                content = status.valid,
+            )
             if (analysis.needsReviewCount > 0) {
                 StatusBadge(
                     text = "${analysis.needsReviewCount} perlu diperiksa",
@@ -808,9 +817,9 @@ private fun PendingRow(pending: PendingLine, onFix: () -> Unit, onDismiss: () ->
 
 @Composable
 private fun ItemEditorDialog(draft: ItemDraft, onDismiss: () -> Unit, onSave: (ItemDraft) -> Unit) {
-    var size by remember { mutableStateOf(draft.size) }
-    var qty by remember { mutableStateOf(draft.qty) }
-    var note by remember { mutableStateOf(draft.note) }
+    var size by remember(draft) { mutableStateOf(draft.size) }
+    var qty by remember(draft) { mutableStateOf(draft.qty) }
+    var note by remember(draft) { mutableStateOf(draft.note) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -857,11 +866,11 @@ private fun PendingFixDialog(
     onDismiss: () -> Unit,
     onSave: (Int, Int, String, Int?, String) -> Unit,
 ) {
-    var modelIndex by remember { mutableStateOf(0) }
-    var colorIndex by remember { mutableStateOf(0) }
-    var size by remember { mutableStateOf(pending.suggestedSize.orEmpty()) }
-    var qty by remember { mutableStateOf(pending.suggestedQty?.toString().orEmpty()) }
-    var note by remember { mutableStateOf("") }
+    var modelIndex by remember(pending) { mutableStateOf(0) }
+    var colorIndex by remember(pending) { mutableStateOf(0) }
+    var size by remember(pending) { mutableStateOf(pending.suggestedSize.orEmpty()) }
+    var qty by remember(pending) { mutableStateOf(pending.suggestedQty?.toString().orEmpty()) }
+    var note by remember(pending) { mutableStateOf("") }
     var modelMenu by remember { mutableStateOf(false) }
     var colorMenu by remember { mutableStateOf(false) }
 
@@ -960,8 +969,8 @@ private fun MoveItemDialog(
     onDismiss: () -> Unit,
     onMove: (Int, Int) -> Unit,
 ) {
-    var modelIndex by remember { mutableStateOf(sourceModel) }
-    var colorIndex by remember { mutableStateOf(sourceColor) }
+    var modelIndex by remember(sourceModel, sourceColor, itemIndex) { mutableStateOf(sourceModel) }
+    var colorIndex by remember(sourceModel, sourceColor, itemIndex) { mutableStateOf(sourceColor) }
     var modelMenu by remember { mutableStateOf(false) }
     var colorMenu by remember { mutableStateOf(false) }
     val model = analysis.models.getOrNull(modelIndex)
@@ -1016,7 +1025,7 @@ fun TextInputDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var value by remember { mutableStateOf(initial) }
+    var value by remember(initial) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
