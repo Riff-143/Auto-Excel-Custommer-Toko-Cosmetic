@@ -1,5 +1,5 @@
 # CI build report
-run: 47578462232
+run: 47579307973
 
 ```
 
@@ -17,23 +17,29 @@ Daemon will be stopped at the end of the build
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
-> Task :app:generateDebugBuildConfig FROM-CACHE
-> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
 > Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources FROM-CACHE
-> Task :app:mergeDebugResources FROM-CACHE
-> Task :app:packageDebugResources FROM-CACHE
-> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug FROM-CACHE
-> Task :app:processDebugMainManifest FROM-CACHE
-> Task :app:processDebugManifest FROM-CACHE
-> Task :app:processDebugManifestForPackage FROM-CACHE
-> Task :app:processDebugResources FROM-CACHE
-> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
 > Task :app:kspDebugKotlin
 > Task :app:compileDebugKotlin
 > Task :app:compileDebugJavaWithJavac
@@ -51,8 +57,8 @@ w: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custom
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 1m 29s
-26 actionable tasks: 13 executed, 13 from cache
+BUILD SUCCESSFUL in 2m 18s
+30 actionable tasks: 30 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -77,79 +83,79 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDebugKotlin UP-TO-DATE
 > Task :app:javaPreCompileDebug UP-TO-DATE
 > Task :app:compileDebugJavaWithJavac UP-TO-DATE
-> Task :app:mergeDebugShaders
+> Task :app:mergeDebugShaders UP-TO-DATE
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets FROM-CACHE
-> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
 > Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes UP-TO-DATE
 > Task :app:checkDebugDuplicateClasses
-> Task :app:mergeExtDexDebug FROM-CACHE
-> Task :app:mergeLibDexDebug FROM-CACHE
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeLibDexDebug
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugJniLibFolders
-> Task :app:mergeDebugJavaResource
 > Task :app:mergeDebugNativeLibs
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :app:preReleaseBuild UP-TO-DATE
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
 
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
 
-> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:buildKotlinToolingMetadata
-> Task :app:generateReleaseBuildConfig FROM-CACHE
+> Task :app:generateReleaseBuildConfig
 > Task :app:checkReleaseAarMetadata
 > Task :app:generateReleaseResValues FROM-CACHE
 > Task :app:mapReleaseSourceSetPaths
-> Task :app:generateReleaseResources FROM-CACHE
-> Task :app:mergeReleaseResources FROM-CACHE
-> Task :app:packageReleaseResources FROM-CACHE
+> Task :app:generateReleaseResources
+> Task :app:mergeExtDexDebug
+> Task :app:mergeReleaseResources
+> Task :app:packageReleaseResources
 > Task :app:parseReleaseLocalResources FROM-CACHE
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease FROM-CACHE
-> Task :app:processReleaseMainManifest FROM-CACHE
-> Task :app:processReleaseManifest FROM-CACHE
-> Task :app:processReleaseManifestForPackage FROM-CACHE
-> Task :app:processReleaseResources FROM-CACHE
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
 > Task :app:javaPreCompileRelease FROM-CACHE
-> Task :app:desugarReleaseFileDependencies FROM-CACHE
+> Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:mergeExtDexRelease FROM-CACHE
+> Task :app:kspReleaseKotlin
+> Task :app:mergeExtDexRelease
 > Task :app:mergeReleaseArtProfile
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
-> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
-> Task :app:optimizeReleaseResources FROM-CACHE
+> Task :app:optimizeReleaseResources
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
-> Task :app:kspReleaseKotlin
 > Task :app:compileReleaseKotlin
 > Task :app:compileReleaseJavaWithJavac
 > Task :app:dexBuilderRelease
-> Task :app:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:processReleaseJavaRes
 > Task :app:mergeReleaseJavaResource
 > Task :app:mergeDexRelease
@@ -158,8 +164,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
 
-BUILD SUCCESSFUL in 1m 59s
-84 actionable tasks: 42 executed, 23 from cache, 19 up-to-date
+BUILD SUCCESSFUL in 5m 37s
+84 actionable tasks: 59 executed, 4 from cache, 21 up-to-date
 == app/build/sample-output/Daftar_Pesanan_CONTOH.xlsx
 sheets: ['DAFTAR PESANAN', 'RINGKASAN']
   - DAFTAR PESANAN: dims=A1:D48 merged=26
@@ -175,24 +181,24 @@ sheets: ['DAFTAR PESANAN', 'RINGKASAN', 'PERLU DIPERIKSA']
   numeric sum: 11
 OK
 total 29508
-drwxr-xr-x  2 runner runner     4096 Dec  5 22:47 .
-drwxr-xr-x 14 runner runner     4096 Dec  5 22:47 ..
--rw-r--r--  1 runner runner 18250503 Dec  5 22:47 ORDERLIST-AI-debug.apk
--rw-r--r--  1 runner runner 11953813 Dec  5 22:47 ORDERLIST-AI-release.apk
+drwxr-xr-x  2 runner runner     4096 Dec  5 23:00 .
+drwxr-xr-x 14 runner runner     4096 Dec  5 23:00 ..
+-rw-r--r--  1 runner runner 18250503 Dec  5 23:00 ORDERLIST-AI-debug.apk
+-rw-r--r--  1 runner runner 11953813 Dec  5 23:00 ORDERLIST-AI-release.apk
 == artifacts/ORDERLIST-AI-debug.apk
--rw-r--r-- 1 runner runner 18M Dec  5 22:47 artifacts/ORDERLIST-AI-debug.apk
+-rw-r--r-- 1 runner runner 18M Dec  5 23:00 artifacts/ORDERLIST-AI-debug.apk
 Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
-Signer #1 certificate SHA-256 digest: 6ded08961277c85fbd1c11a08ed2962e52a0b13bf121bb5f2c98a2ec5e815c52
-Signer #1 certificate SHA-1 digest: 141a8aa3e521005517afe3086d1bbeee36d16174
-Signer #1 certificate MD5 digest: 87c967c149ccbe8a96b71a8bbd301d5d
+Signer #1 certificate SHA-256 digest: 0f069492ca5cf95a9fc87430c9fa71d5a9db2d7e386d38c24ed4816bd94523de
+Signer #1 certificate SHA-1 digest: f5b4e5d977af20c27c983502dd461749fce84478
+Signer #1 certificate MD5 digest: b63507676f3302972d04d13d7a08c3ed
 ---------                     -------
- 61010661                     185 files
+ 61012185                     185 files
 == artifacts/ORDERLIST-AI-release.apk
--rw-r--r-- 1 runner runner 12M Dec  5 22:47 artifacts/ORDERLIST-AI-release.apk
+-rw-r--r-- 1 runner runner 12M Dec  5 23:00 artifacts/ORDERLIST-AI-release.apk
 Signer #1 certificate DN: C=ID, OU=Android, O=Orderlist AI, CN=ORDERLIST AI
 Signer #1 certificate SHA-256 digest: 87dfa70828fbdab88f9b28e23685bd3e363da39fdf68c3c0078e5ebd46b7f13f
 Signer #1 certificate SHA-1 digest: d4e1b2078608f57f2b1ff5c24bd4c0d7988d7739
 Signer #1 certificate MD5 digest: ad0b1394593569f2d5ad7505035941d7
 ---------                     -------
- 44704393                     175 files
+ 44705529                     175 files
 ```
