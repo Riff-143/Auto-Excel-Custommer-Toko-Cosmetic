@@ -7,6 +7,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -75,6 +78,25 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk artifacts/ORDERLIST-AI-debug.apk || true
           cp app/build/outputs/apk/release/app-release.apk artifacts/ORDERLIST-AI-release.apk || true
           ls -la artifacts | tee -a build-log.txt
+
+      - name: Publish diagnostic log to branch (failure only)
+        if: failure() && github.ref_type == 'branch' && github.ref_name == 'arena/93971a54-auto-excel-custommer-toko-cosm'
+        run: |
+          git config user.name "orderlist-ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p .ci
+          {
+            echo "# CI diagnostic log"
+            echo "run: $GITHUB_RUN_ID"
+            echo ""
+            echo '```'
+            tail -c 120000 build-log.txt 2>/dev/null || echo "no build-log.txt produced"
+            echo '```'
+          } > .ci/last-failure.log
+          git add -f .ci/last-failure.log
+          git commit -m "ci: diagnostic log for run $GITHUB_RUN_ID [skip ci]" || true
+          git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          echo "published"
 
       - name: Upload build log
         if: always()
