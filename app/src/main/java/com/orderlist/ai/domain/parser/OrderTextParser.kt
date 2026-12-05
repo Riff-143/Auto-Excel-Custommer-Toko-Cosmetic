@@ -47,6 +47,12 @@ class OrderTextParser(
         "MODEL", "KODE", "TYPE", "TIPE", "ART", "SPORT", "SEPATU ",
     )
 
+    private val noteKeywords = setOf(
+        "kirim", "dikirim", "tolong", "kak", "catatan", "note", "ongkir", "alamat", "transfer",
+        "bayar", "lunas", "dp", "besok", "paket", "resi", "wa", "hp", "trimakasih", "terimakasih",
+        "mohon", "minta", "jangan", "sama", "dengan", "yang", "untuk", "dari", "kalau", "bisa",
+    )
+
     private val noisePatterns = listOf(
         Regex("""^(terima\s*kasih|makasih|thanks|thank\s*you|tq|siap|ok(e)?|oke\s*kak|sudah|done|sudah\s*kak|baik|noted|sip)[\s\W]*$""", RegexOption.IGNORE_CASE),
         Regex("""^(assalamu|salam|selamat\s*(pagi|siang|sore|malam)|halo|hallo|hai|hi)[\s\W]*$""", RegexOption.IGNORE_CASE),
@@ -100,24 +106,21 @@ class OrderTextParser(
         }
 
         fun attach(line: String, number: Int, parsed: SizeQtyLine, forcedColor: String? = null) {
-            var model = currentModel
-            if (model == null) {
-                model = startModel("TANPA MODEL", "TANPA MODEL", TextUtils.key("TANPA MODEL"))
-                model.isNew = false
-                currentModel = model
+            val existingModel = currentModel
+            val modelAcc = existingModel ?: startModel("TANPA MODEL", "TANPA MODEL", TextUtils.key("TANPA MODEL")).also {
+                it.isNew = false
+                currentModel = it
                 warnings += "Ada baris pesanan sebelum nama model (baris $number). Dikelompokkan ke \"TANPA MODEL\"."
             }
-            var color = currentColor
-            if (forcedColor != null) {
-                color = startColor(model, forcedColor)
-                currentColor = color
-            }
-            if (color == null) {
-                color = startColor(model, "TANPA WARNA")
-                color.isNew = false
-                currentColor = color
+
+            val forced = forcedColor?.let { startColor(modelAcc, it) }
+            val existingColor = forced ?: currentColor
+            val colorAcc = existingColor ?: startColor(modelAcc, "TANPA WARNA").also {
+                it.isNew = false
+                currentColor = it
                 warnings += "Baris $number tidak menyebut warna. Dikelompokkan ke \"TANPA WARNA\"."
             }
+            if (forced != null) currentColor = colorAcc
 
             if (parsed.size.isBlank()) {
                 addPending(line, "Ukuran tidak ditemukan", number, parsed)
@@ -125,9 +128,9 @@ class OrderTextParser(
             }
 
             val flags = mutableSetOf<ItemFlag>()
-            if (model.name == "TANPA MODEL" || color.name == "TANPA WARNA") flags += ItemFlag.NEEDS_REVIEW
-            if (model.isNew) flags += ItemFlag.NEW_MODEL
-            if (color.isNew) flags += ItemFlag.NEW_COLOR
+            if (modelAcc.name == "TANPA MODEL" || colorAcc.name == "TANPA WARNA") flags += ItemFlag.NEEDS_REVIEW
+            if (modelAcc.isNew) flags += ItemFlag.NEW_MODEL
+            if (colorAcc.isNew) flags += ItemFlag.NEW_COLOR
             if (ParseIssue.QTY_MISSING in parsed.issues) {
                 flags += ItemFlag.NEEDS_REVIEW
                 flags += ItemFlag.QTY_UNKNOWN
@@ -139,30 +142,32 @@ class OrderTextParser(
             if (ParseIssue.QTY_OUT_OF_RANGE in parsed.issues) flags += ItemFlag.NEEDS_REVIEW
             if (ParseIssue.SIZE_OUT_OF_RANGE in parsed.issues) flags += ItemFlag.NEEDS_REVIEW
             if (ParseIssue.SIZE_MISSING in parsed.issues) flags += ItemFlag.SIZE_UNKNOWN
-            if (ColorKnowledge.typoSuggestion(color.name) != null) flags += ItemFlag.TYPO_SUSPECTED
+
+            val typoSuggestion = ColorKnowledge.typoSuggestion(colorAcc.name)
+            if (typoSuggestion != null) flags += ItemFlag.TYPO_SUSPECTED
 
             val safeQty = parsed.qty?.takeIf { it in ParseSpec.QTY_RANGE }
             val noteParts = mutableListOf<String>()
             if (parsed.note.isNotBlank()) noteParts += parsed.note
-            ColorKnowledge.typoSuggestion(color.name)?.let { noteParts += "Mungkin warna: $it" }
+            if (typoSuggestion != null) noteParts += "Mungkin warna: $typoSuggestion"
             if (parsed.qty == 0) noteParts += "Qty tertulis 0"
             if (ParseIssue.QTY_MISSING in parsed.issues) noteParts += "Qty belum tertulis"
 
             val dedupeKey = "${parsed.size}|${safeQty ?: "?"}"
-            val existingIndex = color.seenKeys[dedupeKey]
+            val existingIndex = colorAcc.seenKeys[dedupeKey]
             if (existingIndex != null) {
                 mergedDuplicates += 1
             } else {
-                val sameSizeDifferentQty = color.seenKeys.keys.firstOrNull {
+                val sameSizeDifferentQty = colorAcc.seenKeys.keys.firstOrNull {
                     it.substringBefore('|') == parsed.size && safeQty != null && !it.endsWith("|$safeQty")
                 }
                 if (sameSizeDifferentQty != null) {
                     flags += ItemFlag.NEEDS_REVIEW
                     noteParts += "Ukuran sama muncul lebih dari sekali dengan qty berbeda"
-                    qtyConflicts += "${model.name} · ${color.name} · size ${parsed.size}"
+                    qtyConflicts += "${modelAcc.name} · ${colorAcc.name} · size ${parsed.size}"
                 }
                 val item = OrderItem(
-                    id = "tmp-${model.name.hashCode()}-${color.name.hashCode()}-${color.items.size}",
+                    id = "tmp-${modelAcc.name.hashCode()}-${colorAcc.name.hashCode()}-${colorAcc.items.size}",
                     size = parsed.size,
                     qty = safeQty,
                     note = noteParts.joinToString(" · "),
@@ -171,8 +176,8 @@ class OrderTextParser(
                     lineNumber = number,
                     confidence = parsed.confidence,
                 )
-                color.seenKeys[dedupeKey] = color.items.size
-                color.items += item
+                colorAcc.seenKeys[dedupeKey] = colorAcc.items.size
+                colorAcc.items += item
             }
         }
 
@@ -249,9 +254,11 @@ class OrderTextParser(
                     currentColor = startColor(model, ColorKnowledge.normalize(body))
                 }
 
-                // 6. no digits: either a new model name or a new colour
+                // 6. no digits: either a new model name, a new colour, or just a note
                 !TextUtils.hasDigit(body) -> {
-                    if (looksLikeModelHeader(body) || currentModel == null) {
+                    if (looksLikeNote(body) && currentModel != null) {
+                        addPending(line.raw, "Baris catatan, bukan data pesanan", line.number)
+                    } else if (looksLikeModelHeader(body) || currentModel == null) {
                         val modelName = TextUtils.displayName(body)
                         currentModel = startModel(modelName, body, TextUtils.key(modelName))
                         currentColor = null
@@ -366,6 +373,15 @@ class OrderTextParser(
         if (TextUtils.hasDigit(body)) return false
         if (noisePatterns.any { it.matches(body) }) return true
         return TextUtils.isSymbolOnly(body)
+    }
+
+    /** Notes such as `tolong dikirim cepat ya kak` must not become a colour. */
+    private fun looksLikeNote(body: String): Boolean {
+        val lower = body.lowercase()
+        if (lower.contains(':') || lower.contains('=')) return true
+        val words = lower.split(Regex("\\s+")).filter { it.isNotBlank() }
+        if (words.size > 3) return true
+        return words.any { it in noteKeywords }
     }
 
     private fun looksLikeModelHeader(body: String): Boolean {

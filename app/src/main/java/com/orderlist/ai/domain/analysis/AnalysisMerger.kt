@@ -6,8 +6,8 @@ import com.orderlist.ai.domain.model.ItemFlag
 import com.orderlist.ai.domain.model.ModelGroup
 import com.orderlist.ai.domain.model.OrderAnalysis
 import com.orderlist.ai.domain.model.OrderItem
-import com.orderlist.ai.domain.model.PendingLine
 import com.orderlist.ai.domain.text.TextUtils
+import com.orderlist.ai.domain.model.updateItem
 
 /**
  * Combines the AI answer with the deterministic local parser.
@@ -221,5 +221,3 @@ object AnalysisMerger {
 /** Convenience for callers that only have a nullable AI result. */
 fun mergeWithAi(local: OrderAnalysis, ai: OrderAnalysis?): OrderAnalysis =
     if (ai == null) local else AnalysisMerger.merge(local, ai)
-
-private fun PendingLine.withReason(reason: String): PendingLine = copy(reason = reason)

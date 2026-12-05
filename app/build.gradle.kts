@@ -153,6 +153,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
     // Apache POI is used ONLY in JVM unit tests, to re-open the generated workbook and
     // verify that the file really is a valid, readable .xlsx (it is not shipped in the APK).
     testImplementation(libs.poi.ooxml)
