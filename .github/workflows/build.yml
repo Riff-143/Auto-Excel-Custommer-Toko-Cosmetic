@@ -82,6 +82,25 @@ jobs:
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon 2>&1 | tee build-log.txt
 
+      - name: Unit test summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a build-log.txt
+          import glob, xml.etree.ElementTree as ET
+          total = failures = skipped = 0
+          rows = []
+          for path in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
+              root = ET.parse(path).getroot()
+              tests = int(root.get('tests', 0))
+              bad = int(root.get('failures', 0)) + int(root.get('errors', 0))
+              skip = int(root.get('skipped', 0))
+              total += tests; failures += bad; skipped += skip
+              rows.append((root.get('name', path), tests, bad, skip))
+          for name, tests, bad, skip in rows:
+              print(f"  {name}: {tests} tests, {bad} failed, {skip} skipped")
+          print(f"UNIT TESTS TOTAL: {total} run, {failures} failed, {skipped} skipped")
+          PY
+
       - name: Build APKs (debug + release)
         run: |
           set -o pipefail
