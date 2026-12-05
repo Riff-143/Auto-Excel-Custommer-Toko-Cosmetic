@@ -263,7 +263,7 @@ class ExcelExporter {
         ws.range(row, 0, row, 3).merge()
         ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
             .fontColor(ExcelTheme.TEXT_MUTED).horizontalAlignment("right").set()
-        val lastRow = row
+
 
         // print setup: A4 portrait, fit to one page wide, header rows repeated
         ws.paperSize(PaperSize.A4_PAPER)
@@ -278,7 +278,6 @@ class ExcelExporter {
         ws.headerMargin(0.3f)
         ws.footerMargin(0.3f)
         ws.printInColor()
-        ws.setDimension(0, 0, lastRow, 3)
         ws.repeatRows(0, 3)
         ws.freezePane(0, 4)
     }
@@ -375,7 +374,6 @@ class ExcelExporter {
         ws.setFitToPage(true)
         ws.fitToWidth(1.toShort())
         ws.fitToHeight(0.toShort())
-        ws.setDimension(0, 0, row, 4)
         ws.repeatRows(headerRow, headerRow)
     }
 
@@ -419,8 +417,7 @@ class ExcelExporter {
             if (ItemFlag.NEW_MODEL in flat.item.flags) add("Model baru")
             if (ItemFlag.NEW_COLOR in flat.item.flags) add("Warna baru")
         }
-        if (reasons.isEmpty()) add("Perlu konfirmasi")
-        return reasons.joinToString(", ")
+        return reasons.ifEmpty { listOf("Perlu konfirmasi") }.joinToString(", ")
     }
 
     private fun writeReviewSheet(workbook: Workbook, analysis: OrderAnalysis, rows: List<ReviewRow>, meta: ExcelMeta) {
@@ -490,7 +487,6 @@ class ExcelExporter {
         ws.setFitToPage(true)
         ws.fitToWidth(1.toShort())
         ws.fitToHeight(0.toShort())
-        ws.setDimension(0, 0, row, 4)
         ws.repeatRows(headerRow, headerRow)
     }
 
