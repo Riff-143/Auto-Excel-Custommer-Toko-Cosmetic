@@ -74,7 +74,8 @@ class ExcelExporterTest {
 
             // title
             assertEquals("DAFTAR KEBUTUHAN BELANJA", sheet.getRow(0).getCell(0).stringCellValue)
-            assertTrue(sheet.getRow(0).getCell(0).cellStyle.font.bold)
+            val titleFont = workbook.getFontAt(sheet.getRow(0).getCell(0).cellStyle.fontIndexAsInt)
+            assertTrue("title must be bold", titleFont.bold)
             assertEquals(FillPatternType.SOLID_FOREGROUND, sheet.getRow(0).getCell(0).cellStyle.fillPattern)
 
             // customer header
