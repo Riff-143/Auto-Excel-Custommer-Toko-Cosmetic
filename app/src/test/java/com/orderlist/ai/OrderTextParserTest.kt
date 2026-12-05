@@ -174,8 +174,13 @@ class OrderTextParserTest {
         assertTrue(withoutCatalog.models.none { it.isNewModel })
 
         val withCatalog = parse(sample, knownModels = setOf("SANDAL CROSS 7 CM"))
-        assertEquals(1, withCatalog.models.count { it.isNewModel })
-        assertEquals("SANDAL CROCS ANAK POLKA", withCatalog.models.first { it.isNewModel }.name)
+        // only the model that exists in the catalog is "known"
+        assertEquals(2, withCatalog.models.count { it.isNewModel })
+        assertEquals(
+            listOf("SANDAL CROCS ANAK POLKA", "SANDAL CROCS GESPER CEPER"),
+            withCatalog.models.filter { it.isNewModel }.map { it.name },
+        )
+        assertTrue(withCatalog.models.first { it.name == "SANDAL CROSS 7 CM" }.isNewModel.not())
     }
 
     @Test

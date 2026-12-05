@@ -144,13 +144,15 @@ class ExcelExporterTest {
                 model.copy(colors = model.colors.map { color -> color.copy(items = color.items.take(1)) })
             },
         )
+        // one row per colour: 1 + 1 + 1 + 1 + 1 (CROSS) + 1 (POLKA) + 1 (GESPER) = 7
+        assertEquals(7, edited.totalQty)
         val bytes = exporter.exportToBytes(edited, meta)
         WorkbookFactory.create(ByteArrayInputStream(bytes)).use { workbook ->
             val sheet = workbook.getSheetAt(0)
             val totalRow = (0..sheet.lastRowNum).first { r ->
                 sheet.getRow(r)?.getCell(0)?.toString()?.contains("TOTAL KESELURUHAN") == true
             }
-            assertEquals(3.0, sheet.getRow(totalRow).getCell(2).numericCellValue, 0.0001)
+            assertEquals(7.0, sheet.getRow(totalRow).getCell(2).numericCellValue, 0.0001)
         }
     }
 
