@@ -232,7 +232,7 @@ class ExcelExporter {
             ws.value(row, 0, index + 1)
             writeSize(ws, row, item)
             if (item.qty != null) ws.value(row, 2, item.qty) else ws.value(row, 2, "-")
-            ws.value(row, 3, buildItemNote(item))
+            buildItemNote(item).takeIf { it.isNotBlank() }?.let { note -> ws.value(row, 3, note) }
             (0..3).forEach { column -> dataCell(ws, row, column, review = item.needsReview) }
             row++
         }

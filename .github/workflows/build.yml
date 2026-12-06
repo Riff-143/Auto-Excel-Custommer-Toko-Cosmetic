@@ -119,39 +119,6 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk artifacts/ORDERLIST-AI-release.apk || true
           ls -la artifacts | tee -a build-log.txt
 
-      - name: Excel layout dump (temporary)
-        if: always()
-        run: |
-          python3 - <<'PY' | tee -a build-log.txt
-          import glob
-          from openpyxl import load_workbook
-          for path in sorted(glob.glob('app/build/sample-output/*.xlsx')):
-              wb = load_workbook(path)
-              print("==", path)
-              for ws in wb.worksheets:
-                  print("->", ws.title, ws.dimensions, "merges:", sorted(str(r) for r in ws.merged_cells.ranges))
-                  for r in range(1, ws.max_row + 1):
-                      cells = []
-                      for c in range(1, ws.max_column + 1):
-                          cell = ws.cell(row=r, column=c)
-                          if cell.value is not None:
-                              fill = cell.fill.fgColor.rgb if cell.fill and cell.fill.fill_type else ""
-                              cells.append(f"{cell.coordinate}={cell.value!r}[{fill}]")
-                      if cells:
-                          print(r, " | ".join(cells))
-          PY
-
-      - name: Publish build report (temporary)
-        if: always() && github.ref_type == 'branch'
-        run: |
-          git config user.name "orderlist-ci"
-          git config user.email "ci@users.noreply.github.com"
-          mkdir -p .ci
-          { echo "# CI build report"; echo "run: $GITHUB_RUN_ID"; echo ""; echo '```'; tail -c 80000 build-log.txt 2>/dev/null || echo "no build-log.txt"; echo '```'; } > .ci/last-build.log
-          git add -f .ci/last-build.log
-          git commit -m "ci: build report for run $GITHUB_RUN_ID [skip ci]" || true
-          git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
-
       - name: Publish diagnostic log to branch (failure only)
         if: failure() && github.ref_type == 'branch' && github.ref_name == 'arena/93971a54-auto-excel-custommer-toko-cosm'
         run: |
