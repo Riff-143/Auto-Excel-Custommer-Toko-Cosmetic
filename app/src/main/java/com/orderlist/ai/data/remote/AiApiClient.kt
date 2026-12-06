@@ -25,21 +25,31 @@ sealed class AiHealthResult {
 }
 
 /**
- * Talks to the ORDERLIST AI backend.
+ * Entry point for every AI call.
  *
- * The APK only ever knows the *backend* URL and an optional shared app token.
- * The provider API key (Gemini/OpenAI) lives exclusively in the server environment.
+ * Two modes:
+ *  - [AiMode.BACKEND] (recommended): only the backend URL + optional app token are known to the
+ *    APK; the provider API key lives in the server environment.
+ *  - [AiMode.GEMINI_DIRECT]: the user pastes their own Gemini key in Pengaturan (BYOK). It is
+ *    stored on this device only and never compiled into the APK.
  */
 class AiApiClient(
     private val http: OkHttpClient = defaultHttpClient(),
     private val json: Json = defaultJson,
+    private val direct: GeminiDirectClient = GeminiDirectClient(http, json),
 ) {
 
-    suspend fun analyze(config: AiConfig, request: AiAnalyzeRequest): AiCallResult =
+    suspend fun analyze(config: AiConfig, request: AiAnalyzeRequest): AiCallResult {
+        if (config.mode == AiMode.GEMINI_DIRECT) return direct.analyze(config, request)
+        return analyzeViaBackend(config, request)
+    }
+
+    private suspend fun analyzeViaBackend(config: AiConfig, request: AiAnalyzeRequest): AiCallResult =
         withContext(Dispatchers.IO) {
             if (config.backendUrl.isBlank()) {
                 return@withContext AiCallResult.Failure(
-                    message = "Backend AI belum diatur. Buka Pengaturan untuk mengisi URL backend.",
+                    message = "Backend AI belum diatur. Buka Pengaturan untuk mengisi URL backend " +
+                        "atau memakai mode API key langsung.",
                     retryable = false,
                 )
             }
@@ -92,7 +102,12 @@ class AiApiClient(
             }
         }
 
-    suspend fun health(config: AiConfig): AiHealthResult = withContext(Dispatchers.IO) {
+    suspend fun health(config: AiConfig): AiHealthResult {
+        if (config.mode == AiMode.GEMINI_DIRECT) return direct.check(config)
+        return backendHealth(config)
+    }
+
+    private suspend fun backendHealth(config: AiConfig): AiHealthResult = withContext(Dispatchers.IO) {
         if (config.backendUrl.isBlank()) {
             return@withContext AiHealthResult.Failure("URL backend masih kosong")
         }

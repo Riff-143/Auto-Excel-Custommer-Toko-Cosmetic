@@ -4,6 +4,7 @@ import com.orderlist.ai.domain.model.ItemFlag
 import com.orderlist.ai.domain.model.OrderAnalysis
 import com.orderlist.ai.domain.model.flatItems
 import com.orderlist.ai.domain.parser.OrderTextParser
+import com.orderlist.ai.ui.screens.SampleOrders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -213,5 +214,104 @@ class OrderTextParserTest {
         val empty: OrderAnalysis = parse("   ")
         assertTrue(empty.isEmpty)
         assertEquals(0, empty.totalQty)
+    }
+
+    @Test
+    fun `model titles are whatever the note says`() {
+        val text = """
+            gesper tinggi
+            black 37-38 = 2
+            cream 39 = 1
+            croc basic
+            nude 36 = 1
+        """.trimIndent()
+        val result = parse(text)
+
+        assertEquals(listOf("GESPER TINGGI", "CROC BASIC"), result.models.map { it.name })
+        assertEquals(listOf("BLACK", "CREAM"), result.models[0].colors.map { it.name })
+        assertEquals(listOf("NUDE"), result.models[1].colors.map { it.name })
+        assertEquals(3, result.models[0].totalQty)
+        assertEquals(1, result.models[1].totalQty)
+        assertEquals(4, result.totalQty)
+        assertTrue("nothing should need review", result.pending.isEmpty())
+    }
+
+    @Test
+    fun `a model keyword with an inline size opens its own section`() {
+        val text = """
+            sandal jepit
+            hitam
+            38 = 2
+            gesper tinggi 37-38 = 1
+        """.trimIndent()
+        val result = parse(text)
+
+        assertEquals(listOf("SANDAL JEPIT", "GESPER TINGGI"), result.models.map { it.name })
+        val second = result.models[1].colors.first()
+        assertEquals("37-38", second.items.first().size)
+        assertEquals(1, second.items.first().qty)
+        assertEquals(3, result.totalQty)
+    }
+
+    @Test
+    fun `a title without key words opens a model when a colour line follows`() {
+        val text = """
+            sandal cross
+            hitam
+            38 = 1
+            keset kamar
+            hitam
+            39 = 2
+        """.trimIndent()
+        val result = parse(text)
+
+        assertEquals(listOf("SANDAL CROSS", "KESET KAMAR"), result.models.map { it.name })
+        assertEquals(3, result.totalQty)
+    }
+
+    @Test
+    fun `an unknown colour stays a colour when the next line is a size`() {
+        val text = """
+            sandal cross
+            hitam
+            38 = 1
+            dusty rose
+            39 = 2
+        """.trimIndent()
+        val result = parse(text)
+
+        assertEquals(1, result.models.size)
+        assertEquals(listOf("HITAM", "DUSTY ROSE"), result.models[0].colors.map { it.name })
+        assertEquals(3, result.totalQty)
+    }
+
+    @Test
+    fun `the same free form title is merged instead of duplicated`() {
+        val text = """
+            Croc Basic
+            hitam
+            38 = 1
+            CROC  BASIC
+            cream
+            39 = 1
+        """.trimIndent()
+        val result = parse(text)
+
+        assertEquals(1, result.models.size)
+        assertEquals("CROC BASIC", result.models[0].name)
+        assertEquals(listOf("HITAM", "CREAM"), result.models[0].colors.map { it.name })
+        assertEquals(2, result.totalQty)
+    }
+
+    @Test
+    fun `the free form sample from the input screen is read exactly as written`() {
+        val result = parse(SampleOrders.freeFormSample)
+
+        assertEquals(
+            listOf("GESPER TINGGI", "CROC BASIC", "SANDAL JEPIT"),
+            result.models.map { it.name },
+        )
+        assertEquals(9, result.totalQty)
+        assertTrue(result.pending.isEmpty())
     }
 }

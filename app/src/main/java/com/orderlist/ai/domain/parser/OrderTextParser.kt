@@ -9,6 +9,7 @@ import com.orderlist.ai.domain.model.OrderItem
 import com.orderlist.ai.domain.model.PendingLine
 import com.orderlist.ai.domain.text.ColorKnowledge
 import com.orderlist.ai.domain.text.LineSplitter
+import com.orderlist.ai.domain.text.SourceLine
 import com.orderlist.ai.domain.text.TextUtils
 
 /**
@@ -42,9 +43,21 @@ class OrderTextParser(
         val colors = LinkedHashMap<String, ColorAcc>()
     }
 
-    private val productKeywords = listOf(
-        "SANDAL", "SANDAL ", "SEPATU", "SLOP", "CROCS", "FLAT", "FLATS", "HEELS", "WEDGES",
-        "MODEL", "KODE", "TYPE", "TIPE", "ART", "SPORT", "SEPATU ",
+    /**
+     * Words that almost always introduce a *model* line in a sandal order note.
+     *
+     * The list is deliberately generous and open ended: the app must follow whatever name the
+     * shop writes in the note ("gesper tinggi", "croc basic", "sandal jepit", "tali kulit"),
+     * instead of being limited to the models of an example file.
+     */
+    private val modelKeywords: Set<String> = setOf(
+        // product words
+        "SANDAL", "SEPATU", "SLOP", "SELOP", "CROCS", "CROC", "FLAT", "FLATS", "HEELS",
+        "WEDGES", "BOOTS", "SNEAKER", "SPORT", "JEPIT", "SLIP", "SWALLOW",
+        // model descriptors that show up in real WhatsApp notes
+        "GESPER", "TALI", "HAK", "SOL", "BASIC", "CEPER", "TINGGI", "RENDAH", "KULIT",
+        "KANVAS", "JEANS", "IMPORT", "PREMIUM", "ANAK", "DEWASA", "PRIA", "WANITA",
+        "MODEL", "KODE", "TYPE", "TIPE", "ART", "SERIES", "SERI",
     )
 
     private val noteKeywords = setOf(
@@ -181,24 +194,26 @@ class OrderTextParser(
             }
         }
 
-        for (line in lines) {
+        lines.forEachIndexed { lineIndex, line ->
             val text = line.cleaned
-            if (text.isBlank()) continue
+            if (text.isBlank()) return@forEachIndexed
             val (symbols, restRaw) = TextUtils.splitLeadingSymbols(text)
             var body = TextUtils.collapseSpaces(TextUtils.stripVariationSelectors(restRaw))
             if (body.isBlank()) {
                 ignored += 1
-                continue
+                return@forEachIndexed
             }
             if (isNoise(body)) {
                 ignored += 1
-                continue
+                return@forEachIndexed
             }
 
             val hasHeart = TextUtils.containsHeart(symbols) || TextUtils.containsHeart(body)
             val hasSparkle = TextUtils.containsSparkle(symbols) || TextUtils.containsSparkle(body)
             val itemLike = SizeQtyParser.looksLikeItem(body)
             val modelHeader = looksLikeModelHeader(body) && !itemLike
+            // "gesper tinggi 37-38 = 2": a model name with its size/qty on the same line
+            val inlineModel = itemLike && hasModelKeyword(body) && splitModelAndItem(body) != null
 
             when {
                 // 1. heart = new model (possibly with an inline size/qty after the name)
@@ -220,6 +235,20 @@ class OrderTextParser(
                     val modelName = TextUtils.displayName(body)
                     currentModel = startModel(modelName, body, TextUtils.key(modelName))
                     currentColor = null
+                }
+
+                // 2b. model keyword + size/qty on one line, without a heart emoji
+                inlineModel -> {
+                    val split = splitModelAndItem(body)!!
+                    val modelName = TextUtils.displayName(split.first)
+                    if (modelName.isBlank()) {
+                        addPending(line.raw, "Nama model kosong", line.number)
+                    } else {
+                        val acc = startModel(modelName, split.first, TextUtils.key(modelName))
+                        currentModel = acc
+                        currentColor = null
+                        parseItemBody(split.second, line.raw, line.number, ::attach, ::addPending)
+                    }
                 }
 
                 // 3. size / qty line
@@ -256,14 +285,31 @@ class OrderTextParser(
 
                 // 6. no digits: either a new model name, a new colour, or just a note
                 !TextUtils.hasDigit(body) -> {
-                    if (looksLikeNote(body) && currentModel != null) {
-                        addPending(line.raw, "Baris catatan, bukan data pesanan", line.number)
-                    } else if (looksLikeModelHeader(body) || currentModel == null) {
-                        val modelName = TextUtils.displayName(body)
-                        currentModel = startModel(modelName, body, TextUtils.key(modelName))
-                        currentColor = null
-                    } else {
-                        currentColor = startColor(currentModel, ColorKnowledge.normalize(body))
+                    val knownColor = ColorKnowledge.isKnown(body) ||
+                        ColorKnowledge.typoSuggestion(body) != null
+                    val wordCount = body.split(Regex("\\s+")).count { word -> word.any { it.isLetter() } }
+                    val noteLike = looksLikeNote(body)
+                    val colorHasItems = currentColor?.items?.isNotEmpty() == true
+                    val existingModel = currentModel
+                    // A descriptive line ("croc basic", "gesper tinggi") that follows a complete
+                    // colour block opens a new model, exactly like the shop writes it.
+                    // Only treat it as a new model when the note actually continues with a
+                    // colour line, otherwise keep it as a (new) colour of the current model.
+                    val newSection = !knownColor && !noteLike && wordCount >= 2 && colorHasItems &&
+                        nextLineIsColor(lines, lineIndex + 1)
+                    val modelName = TextUtils.displayName(body)
+                    when {
+                        existingModel != null && noteLike && wordCount > 3 ->
+                            addPending(line.raw, "Baris catatan, bukan data pesanan", line.number)
+
+                        (!knownColor && looksLikeModelHeader(body)) || newSection || existingModel == null -> {
+                            currentModel = startModel(modelName, body, TextUtils.key(modelName))
+                            currentColor = null
+                        }
+
+                        noteLike -> addPending(line.raw, "Baris catatan, bukan data pesanan", line.number)
+
+                        else -> currentColor = startColor(existingModel, ColorKnowledge.normalize(body))
                     }
                 }
 
@@ -384,12 +430,30 @@ class OrderTextParser(
         return words.any { it in noteKeywords }
     }
 
+    /** True when the next non-empty line looks like a colour (sparkle emoji or known colour). */
+    private fun nextLineIsColor(lines: List<SourceLine>, startIndex: Int): Boolean {
+        for (index in startIndex until lines.size) {
+            val candidate = lines[index].cleaned
+            if (candidate.isBlank()) continue
+            val (symbols, rest) = TextUtils.splitLeadingSymbols(candidate)
+            if (TextUtils.containsSparkle(symbols) || TextUtils.containsSparkle(rest)) return true
+            val body = TextUtils.collapseSpaces(TextUtils.stripVariationSelectors(rest))
+            return ColorKnowledge.isKnown(body) || ColorKnowledge.typoSuggestion(body) != null
+        }
+        return false
+    }
+
+    /** Model words written anywhere in the line, e.g. `GESPER TINGGI` or `Sandal Croc Basic`. */
+    private fun hasModelKeyword(body: String): Boolean {
+        val tokens = body.uppercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotBlank() }
+        return tokens.any { it in modelKeywords }
+    }
+
     private fun looksLikeModelHeader(body: String): Boolean {
-        val upper = body.uppercase()
-        if (productKeywords.any { upper.startsWith(it) }) return true
+        if (hasModelKeyword(body)) return true
         // ALL CAPS with two or more words is very likely a model name ("SANDAL CROSS 7 CM")
         val words = body.split(Regex("\\s+")).filter { it.any { ch -> ch.isLetter() } }
-        if (words.size >= 2 && upper == body) return true
+        if (words.size >= 2 && body == body.uppercase()) return true
         return false
     }
 

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Only the order history is backed up. The DataStore file (settings + optional Gemini API key)
+  is deliberately excluded, so a key the user typed never leaves the device.
+-->
 <full-backup-content>
     <include domain="database" path="orderlist.db" />
     <include domain="file" path="datastore/" />
+    <exclude domain="file" path="datastore/orderlist_settings.preferences_pb" />
 </full-backup-content>

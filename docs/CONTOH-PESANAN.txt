@@ -49,3 +49,30 @@ Hasil yang diharapkan:
 - 40-41 tanpa qty  -> qty null, ditandai "Qty belum terbaca" (tidak dikarang)
 - qty 0            -> qty null, ditandai "Perlu diperiksa"
 - WARNA ANEH       -> ditandai WARNA BARU + saran typo bila mirip warna umum
+
+CONTOH 4 - catatan bebas: judul model apa adanya, tanpa emoji
+=============================================================
+gesper tinggi
+hitam 37-38 = 2
+cream 39 = 1
+croc basic
+nude 36 = 1
+susu 37-38 = 2
+sandal jepit
+coksu
+38 = 1
+39 = 2
+
+Hasil yang diharapkan (judul mengikuti catatan, bukan daftar contoh):
+- GESPER TINGGI : HITAM 37-38=2, CREAM 39=1        (3 pasang)
+- CROC BASIC    : NUDE 36=1, SUSU 37-38=2          (3 pasang)
+- SANDAL JEPIT  : COKSU 38=1, 39=2                 (3 pasang)
+- Total 9 pasang, tidak ada baris yang perlu diperiksa
+
+Catatan perilaku:
+- Baris yang berisi kata model (SANDAL, CROC, GESPER, TALI, BASIC, TINGGI, JEPIT, ...) selalu
+  dibaca sebagai JUDUL MODEL, walaupun huruf kecil dan tanpa emoji.
+- Baris deskriptif tanpa kata model tetap dianggap judul model jika baris berikutnya adalah warna
+  (mis. "keset kamar" lalu "hitam"), dan tetap dianggap WARNA jika baris berikutnya ukuran
+  (mis. "dusty rose" lalu "39 = 2").
+- Nama model yang sama dengan spasi/huruf besar-kecil berbeda digabung menjadi satu.

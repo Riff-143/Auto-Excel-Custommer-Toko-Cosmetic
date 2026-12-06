@@ -24,4 +24,21 @@ object SampleOrders {
         ✨PINK
         38 - 39 = 1
     """.trimIndent()
+
+    /**
+     * The way most shops actually write: the model title is a plain phrase
+     * ("gesper tinggi", "croc basic") and there are no emoji markers at all.
+     */
+    val freeFormSample: String = """
+        gesper tinggi
+        hitam 37-38 = 2
+        cream 39 = 1
+        croc basic
+        nude 36 = 1
+        susu 37-38 = 2
+        sandal jepit
+        coksu
+        38 = 1
+        39 = 2
+    """.trimIndent()
 }
