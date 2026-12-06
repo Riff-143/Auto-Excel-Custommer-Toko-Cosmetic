@@ -200,9 +200,14 @@ fun InputScreen(
                         )
                     }
                 }
-                if (!state.backendConfigured) {
-                    TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = 4.dp)) {
-                        Text("Atur backend AI")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = viewModel::loadFreeFormSample) {
+                        Text("Contoh catatan bebas")
+                    }
+                    if (!state.backendConfigured) {
+                        TextButton(onClick = onOpenSettings) {
+                            Text("Atur AI")
+                        }
                     }
                 }
             }

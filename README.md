@@ -29,6 +29,9 @@ WhatsApp  →  Tempel teks  →  Analisis AI  →  Periksa & edit  →  Excel si
   - ✨ / ⭐ = awal **warna**
   - `36 - 37 = 1` → **ukuran = qty**
   - satu model banyak warna, satu warna banyak ukuran
+- **Judul model mengikuti catatan Anda**, bukan daftar contoh: `gesper tinggi`, `croc basic`,
+  `sandal jepit`, `tali kulit`, dst. bisa ditulis huruf kecil dan tanpa emoji, tetap dikenali
+  sebagai model (kata kunci model + baris berikutnya berupa warna).
 - Toleran terhadap spasi berlebih, huruf besar/kecil, tanda baca (`=` `:` `–` `/` `→`),
   `36-37=1`, `36 / 37 : 2`, `36,37 = 2`, `2 pcs 36-37`, `ALL SIZE = 1`, `L = 3`,
   prefix timestamp WhatsApp (`[05/12/2025, 10:21] Bu Iin:`), dan multi-pasangan dalam satu baris
@@ -52,8 +55,10 @@ Memeriksa data → Selesai`, lengkap dengan detail nyata (jumlah baris, model, w
 ### Generate Excel
 Workbook berisi:
 1. **DAFTAR PESANAN** — judul, nama customer, tanggal, sumber analisis, peringatan bila ada data
-   belum valid, band per model, band per warna, tabel *No / Ukuran / Qty / Keterangan*,
-   subtotal per warna, total per model, total keseluruhan, footer aplikasi.
+   belum valid, band per model bernomor (`MODEL 1 • GESPER TINGGI`), band per warna,
+   tabel *No / Ukuran / Qty / Keterangan*, subtotal per warna, total per model, total keseluruhan,
+   footer aplikasi. Model/warna yang masih berupa penanda (`TANPA MODEL`, `TANPA WARNA`)
+   diberi warna peringatan agar mudah terlihat saat dicetak.
 2. **RINGKASAN** — tabel model × warna × jumlah ukuran × qty + subtotal per model.
 3. **PERLU DIPERIKSA** — hanya dibuat bila ada data yang belum final (teks asli, alasan, konteks).
 

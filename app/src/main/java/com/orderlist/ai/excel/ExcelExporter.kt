@@ -136,28 +136,34 @@ class ExcelExporter {
 
         row++ // spacer
 
-        analysis.models.forEach { model ->
-            ws.value(row, 0, "MODEL  •  ${model.name}")
+        analysis.models.forEachIndexed { modelIndex, model ->
+            val placeholderModel = model.name == "TANPA MODEL"
+            val bandFill = if (placeholderModel) ExcelTheme.WARNING else ExcelTheme.PRIMARY_LIGHT
+            val bandText = if (placeholderModel) "7A4E00" else ExcelTheme.WHITE
+            ws.value(row, 0, "MODEL ${modelIndex + 1}  •  ${model.name}")
             ws.value(row, 3, "${model.totalQty} pasang")
             ws.range(row, 0, row, 2).merge()
             ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BAND_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY_LIGHT)
-                .horizontalAlignment("left").verticalAlignment("center").set()
+                .fontColor(bandText).fillColor(bandFill)
+                .horizontalAlignment("left").verticalAlignment("center").wrapText(true).set()
             ws.style(row, 3).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY_LIGHT)
+                .fontColor(bandText).fillColor(bandFill)
                 .horizontalAlignment("right").verticalAlignment("center").set()
-            ws.rowHeight(row, 24.0)
+            ws.rowHeight(row, if (model.name.length > 30) 32.0 else 24.0)
             row++
 
             model.colors.forEach { color ->
-                ws.value(row, 0, "WARNA: ${color.name}")
+                val placeholderColor = color.name == "TANPA WARNA"
+                val colorFill = if (placeholderColor) ExcelTheme.REVIEW else ExcelTheme.SURFACE
+                ws.value(row, 0, "    WARNA: ${color.name}")
                 ws.value(row, 3, "${color.items.size} ukuran  ·  ${color.totalQty} pasang")
                 ws.range(row, 0, row, 2).merge()
                 ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
-                    .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.SURFACE)
+                    .fontColor(if (placeholderColor) "7A4E00" else ExcelTheme.TEXT_DARK)
+                    .fillColor(colorFill)
                     .horizontalAlignment("left").verticalAlignment("center").set()
                 ws.style(row, 3).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-                    .fontColor(ExcelTheme.TEXT_MUTED).fillColor(ExcelTheme.SURFACE)
+                    .fontColor(ExcelTheme.TEXT_MUTED).fillColor(colorFill)
                     .horizontalAlignment("right").verticalAlignment("center").set()
                 ws.rowHeight(row, 20.0)
                 row++
@@ -369,11 +375,22 @@ class ExcelExporter {
         }
         row++
 
+        row++
+        ws.value(row, 0, "Dibuat dengan ORDERLIST AI v${meta.appVersion} · ${formatTimestamp(meta)}")
+        ws.range(row, 0, row, 4).merge()
+        ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
+            .fontColor(ExcelTheme.TEXT_MUTED).horizontalAlignment("right").set()
+
         ws.paperSize(PaperSize.A4_PAPER)
         ws.pageOrientation("portrait")
         ws.setFitToPage(true)
         ws.fitToWidth(1.toShort())
         ws.fitToHeight(0.toShort())
+        ws.topMargin(0.6f)
+        ws.bottomMargin(0.6f)
+        ws.leftMargin(0.5f)
+        ws.rightMargin(0.5f)
+        ws.printInColor()
         ws.repeatRows(headerRow, headerRow)
     }
 

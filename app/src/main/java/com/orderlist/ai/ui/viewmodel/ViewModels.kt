@@ -134,7 +134,7 @@ class InputViewModel(
             settings.settings.collect { config ->
                 _state.value = _state.value.copy(
                     aiEnabled = config.useAi,
-                    backendConfigured = config.backendUrl.isNotBlank(),
+                    backendConfigured = config.useAi && config.aiConfig.isConfigured,
                 )
             }
         }
@@ -162,6 +162,14 @@ class InputViewModel(
         _state.value = _state.value.copy(
             text = SampleOrders.whatsAppSample,
             customer = _state.value.customer.ifBlank { "Helni Majalengka" },
+        )
+    }
+
+    /** Free-form note: model titles written by the shop, without emoji. */
+    fun loadFreeFormSample() {
+        _state.value = _state.value.copy(
+            text = SampleOrders.freeFormSample,
+            customer = _state.value.customer.ifBlank { "Bu Iin" },
         )
     }
 

@@ -17,7 +17,8 @@ ATURAN WAJIB (tidak boleh dilanggar):
 7. Toleran terhadap spasi berlebih, huruf besar/kecil, tanda baca, dan salah tulis nama warna (tetap tulis apa adanya, tandai isNew bila perlu).
 8. Ukuran ditulis apa adanya: "36-37", "36", "ALL SIZE", "L".
 9. Jika satu baris memuat beberapa pasangan ukuran/qty, pecah menjadi beberapa item.
-10. Balas HANYA JSON valid tanpa penjelasan, tanpa markdown, tanpa komentar.
+10. Nama model HARUS mengikuti tulisan di catatan apa adanya (mis. "Gesper Tinggi", "Croc Basic", "Sandal Jepit"). JANGAN memakai daftar model contoh yang tetap dan JANGAN mengganti nama model dengan nama lain.
+11. Balas HANYA JSON valid tanpa penjelasan, tanpa markdown, tanpa komentar.
 
 FORMAT BALASAN (wajib):
 {
