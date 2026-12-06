@@ -1,0 +1,70 @@
+CONTOH HASIL FILE EXCEL (susunan mengikuti Rekap_Belanja_Okta_Cideng_Rapi.xlsx)
+================================================================================
+
+File: Rekap-Belanja-Helni-Majalengka-20241205_1000.xlsx
+Sheet: "Rekap Belanja"   (satu sheet utama, A4 portrait, fit 1 halaman lebar)
+
+  A                        B                C            D
+  ─────────────────────────────────────────────────────────────────────────────
+1 CUSTOMER HELNI MAJALENGKA                              (band navy, putih, tengah)
+2 DAFTAR KEBUTUHAN BELANJA                               (navy, tengah)
+3 Tanggal 05 Des 2024 · Parser lokal · 3 model · 7 warna · 10 baris ukuran
+4 TOTAL KESELURUHAN: 11 Pasang                           (band hijau muda)
+5                                                       (baris kosong)
+6 SANDAL CROSS 7 CM                                     (band navy, nama model)
+7 WARNA: BLUE                              Total: 1     (band rose)
+8 No                       Size             Qty          Keterangan   (header biru)
+9 1                        36-37            1
+10                                                      (baris kosong antar warna)
+11 WARNA: BURGANDY                         Total: 3
+12 No                      Size             Qty          Keterangan
+13 1                       34-35            1            Mungkin warna: BURGUNDY
+14 2                       36-37            2            Mungkin warna: BURGUNDY
+15                                                      (baris kosong)
+16 WARNA: BEIGE                            Total: 2
+17 No                      Size             Qty          Keterangan
+18 1                       36-37            1
+19 2                       40-41            1
+   …
+30 SANDAL CROCS ANAK POLKA                              (model berikutnya)
+31 WARNA: TOSCA                            Total: 1
+32 No                      Size             Qty          Keterangan
+33 1                       34-35            1
+34                                                      (baris kosong)
+35 SANDAL CROCS GESPER CEPER                            (model berikutnya)
+36 WARNA: PINK                             Total: 1
+37 No                      Size             Qty          Keterangan
+38 1                       38-39            1
+39                                                      (baris kosong)
+41 RINGKASAN TOTAL PER MODEL
+42 No                      Model            Total Qty    Unit
+43 1                       SANDAL CROSS 7 CM         9   Pasang
+44 2                       SANDAL CROCS ANAK POLKA   1   Pasang
+45 3                       SANDAL CROCS GESPER CEPER 1   Pasang
+46                         TOTAL KESELURUHAN        11   Pasang   (band hijau muda)
+47                                                      (baris kosong)
+48 Dibuat dengan ORDERLIST AI v1.0.0 · 05 Des 2024 10:00
+
+Catatan:
+- Baris 1–4 selalu diulang di setiap halaman saat dicetak (repeat rows) dan tidak ikut
+  tergulung (freeze pane), jadi nama customer + total selalu terlihat.
+- Ukuran tunggal (37, 38, 39, 40) ditulis sebagai ANGKA; rentang (36-37, 40-41) tetap teks,
+  jadi tetap terbaca sama di Excel maupun Google Sheets.
+- Kolom "Keterangan" hanya terisi bila ada catatan asli dari WhatsApp, saran typo warna,
+  atau tanda [PERIKSA].
+- Baris yang belum final diberi latar oranye lembut (bukan disembunyikan).
+- Bila ada baris yang perlu diputuskan manusia, dibuat sheet kedua:
+
+Sheet "Perlu Diperiksa"
+  A1:E1 DATA YANG PERLUK DIPERIKSA     (band kuning)
+  A2    penjelasan singkat
+  A4    No | Teks Asli | Alasan | Model | Warna
+  5     1  | tolong kirim besok ya kak | Baris catatan, bukan data pesanan | … | …
+
+Warna yang dipakai (sama dengan file contoh):
+  band customer / model / judul ringkasan   #203864  (navy)  teks putih
+  header tabel (No/Size/Qty/Keterangan)     #5B9BD5  (biru)  teks putih
+  band warna (WARNA: … + Total: n)          #F4CCCC  (rose)
+  baris data                                #F8FBFD  (biru sangat muda)
+  total (atas & bawah)                      #E2F0D9  (hijau muda)  teks #375623
+  baris/section perlu diperiksa             #FFE699 / #FCE4D6 (kuning/oranye muda)

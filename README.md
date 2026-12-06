@@ -69,6 +69,8 @@ Susunan file **mengikuti contoh `Rekap_Belanja_Okta_Cideng_Rapi.xlsx`** yang di-
 2. **Perlu Diperiksa** — hanya dibuat bila ada baris yang belum final (teks asli, alasan,
    konteks model/warna). Baris yang perlu dicek di sheet utama diberi latar oranye lembut.
 
+Contoh susunan lengkap (per baris & per kolom) ada di `docs/CONTOH-HASIL-EXCEL.txt`.
+
 Format cetak: A4 portrait, *fit to width*, judul + total diulang di setiap halaman,
 gridline dimatikan, border rapi, siap dibuka di **Microsoft Excel** dan **Google Sheets**.
 
