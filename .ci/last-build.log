@@ -1,0 +1,260 @@
+# CI build report
+run: 47663920163
+
+```
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig FROM-CACHE
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:parseDebugLocalResources
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/test/java/com/orderlist/ai/AiIntegrationTest.kt:84:19 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/test/java/com/orderlist/ai/ExcelExporterTest.kt:77:85 'val fontIndexAsInt: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Auto-Excel-Custommer-Toko-Cosmetic/Auto-Excel-Custommer-Toko-Cosmetic/app/src/test/java/com/orderlist/ai/ExcelToolchainSmokeTest.kt:46:58 'val fontIndexAsInt: Int' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 53s
+30 actionable tasks: 22 executed, 8 from cache
+  com.orderlist.ai.AiIntegrationTest: 7 tests, 0 failed, 0 skipped
+  com.orderlist.ai.AnalysisMergerTest: 5 tests, 0 failed, 0 skipped
+  com.orderlist.ai.AnalysisValidatorTest: 8 tests, 0 failed, 0 skipped
+  com.orderlist.ai.AppSmokeTest: 5 tests, 0 failed, 0 skipped
+  com.orderlist.ai.ExcelExporterTest: 4 tests, 0 failed, 0 skipped
+  com.orderlist.ai.ExcelToolchainSmokeTest: 1 tests, 0 failed, 0 skipped
+  com.orderlist.ai.GeminiDirectClientTest: 9 tests, 0 failed, 0 skipped
+  com.orderlist.ai.OrderTextParserTest: 19 tests, 0 failed, 0 skipped
+UNIT TESTS TOTAL: 58 run, 0 failed, 0 skipped
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics FROM-CACHE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugNativeLibs
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:mergeLibDexDebug FROM-CACHE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeProjectDexDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so.
+
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:buildKotlinToolingMetadata
+> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateReleaseBuildConfig FROM-CACHE
+> Task :app:generateReleaseResValues FROM-CACHE
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources FROM-CACHE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease FROM-CACHE
+> Task :app:processReleaseMainManifest FROM-CACHE
+> Task :app:processReleaseManifest FROM-CACHE
+> Task :app:processReleaseManifestForPackage FROM-CACHE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :app:desugarReleaseFileDependencies FROM-CACHE
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeExtDexRelease FROM-CACHE
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:processReleaseResources
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:optimizeReleaseResources
+> Task :app:kspReleaseKotlin
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:dexBuilderRelease
+> Task :app:mergeReleaseGlobalSynthetics FROM-CACHE
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeDexRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+BUILD SUCCESSFUL in 1m
+84 actionable tasks: 45 executed, 18 from cache, 21 up-to-date
+== app/build/sample-output/Daftar_Pesanan_CONTOH.xlsx
+sheets: ['Rekap Belanja']
+  - Rekap Belanja: dims=A1:D48 merged=16
+  first cells: ['CUSTOMER HELNI MAJALENGKA', 'DAFTAR KEBUTUHAN BELANJA', 'Tanggal 05 Des 2024  ·  Parser lokal  ·  3 model  ·  7 warna  ·  10 baris ukuran', 'TOTAL KESELURUHAN: 11 Pasang', 'SANDAL CROSS 7 CM']
+  numeric sum: 52
+== app/build/sample-output/Daftar_Pesanan_PERLU_DIPERIKSA.xlsx
+sheets: ['Rekap Belanja', 'Perlu Diperiksa']
+  - Rekap Belanja: dims=A1:D19 merged=9
+  - Perlu Diperiksa: dims=A1:E9 merged=3
+  first cells: ['CUSTOMER Bu Ani', 'DAFTAR KEBUTUHAN BELANJA', 'Tanggal 05 Des 2024  ·  Parser lokal  ·  1 model  ·  1 warna  ·  2 baris ukuran', 'TOTAL KESELURUHAN: 2 Pasang', 'PERHATIAN: 3 data perlu diperiksa. Total di bawah dapat berubah setelah data dilengkapi.']
+  numeric sum: 10
+OK
+total 29572
+drwxr-xr-x  2 runner runner     4096 Dec  6 14:59 .
+drwxr-xr-x 14 runner runner     4096 Dec  6 14:59 ..
+-rw-r--r--  1 runner runner 18283379 Dec  6 14:59 ORDERLIST-AI-debug.apk
+-rw-r--r--  1 runner runner 11986689 Dec  6 14:59 ORDERLIST-AI-release.apk
+== app/build/sample-output/Daftar_Pesanan_CONTOH.xlsx
+-> Rekap Belanja A1:D48 merges: ['A11:C11', 'A16:C16', 'A1:D1', 'A21:C21', 'A25:C25', 'A2:D2', 'A30:D30', 'A31:C31', 'A35:D35', 'A36:C36', 'A3:D3', 'A41:D41', 'A48:D48', 'A4:D4', 'A6:D6', 'A7:C7']
+1 A1='CUSTOMER HELNI MAJALENGKA'[00203864]
+2 A2='DAFTAR KEBUTUHAN BELANJA'[]
+3 A3='Tanggal 05 Des 2024  ·  Parser lokal  ·  3 model  ·  7 warna  ·  10 baris ukuran'[]
+4 A4='TOTAL KESELURUHAN: 11 Pasang'[00E2F0D9]
+6 A6='SANDAL CROSS 7 CM'[00203864]
+7 A7='WARNA: BLUE'[00F4CCCC] | D7='Total: 1'[00F4CCCC]
+8 A8='No'[005B9BD5] | B8='Size'[005B9BD5] | C8='Qty'[005B9BD5] | D8='Keterangan'[005B9BD5]
+9 A9=1[00F8FBFD] | B9='36-37'[00F8FBFD] | C9=1[00F8FBFD] | D9=''[00F8FBFD]
+11 A11='WARNA: BURGANDY'[00F4CCCC] | D11='Total: 3'[00F4CCCC]
+12 A12='No'[005B9BD5] | B12='Size'[005B9BD5] | C12='Qty'[005B9BD5] | D12='Keterangan'[005B9BD5]
+13 A13=1[00F8FBFD] | B13='34-35'[00F8FBFD] | C13=1[00F8FBFD] | D13='Mungkin warna: BURGUNDY'[00F8FBFD]
+14 A14=2[00F8FBFD] | B14='36-37'[00F8FBFD] | C14=2[00F8FBFD] | D14='Mungkin warna: BURGUNDY'[00F8FBFD]
+16 A16='WARNA: BEIGE'[00F4CCCC] | D16='Total: 2'[00F4CCCC]
+17 A17='No'[005B9BD5] | B17='Size'[005B9BD5] | C17='Qty'[005B9BD5] | D17='Keterangan'[005B9BD5]
+18 A18=1[00F8FBFD] | B18='36-37'[00F8FBFD] | C18=1[00F8FBFD] | D18=''[00F8FBFD]
+19 A19=2[00F8FBFD] | B19='40-41'[00F8FBFD] | C19=1[00F8FBFD] | D19=''[00F8FBFD]
+21 A21='WARNA: NUDE / KHAKI'[00F4CCCC] | D21='Total: 1'[00F4CCCC]
+22 A22='No'[005B9BD5] | B22='Size'[005B9BD5] | C22='Qty'[005B9BD5] | D22='Keterangan'[005B9BD5]
+23 A23=1[00F8FBFD] | B23='36-37'[00F8FBFD] | C23=1[00F8FBFD] | D23=''[00F8FBFD]
+25 A25='WARNA: PUTIH'[00F4CCCC] | D25='Total: 2'[00F4CCCC]
+26 A26='No'[005B9BD5] | B26='Size'[005B9BD5] | C26='Qty'[005B9BD5] | D26='Keterangan'[005B9BD5]
+27 A27=1[00F8FBFD] | B27='38-39'[00F8FBFD] | C27=1[00F8FBFD] | D27=''[00F8FBFD]
+28 A28=2[00F8FBFD] | B28='40-41'[00F8FBFD] | C28=1[00F8FBFD] | D28=''[00F8FBFD]
+30 A30='SANDAL CROCS ANAK POLKA'[00203864]
+31 A31='WARNA: TOSCA'[00F4CCCC] | D31='Total: 1'[00F4CCCC]
+32 A32='No'[005B9BD5] | B32='Size'[005B9BD5] | C32='Qty'[005B9BD5] | D32='Keterangan'[005B9BD5]
+33 A33=1[00F8FBFD] | B33='34-35'[00F8FBFD] | C33=1[00F8FBFD] | D33=''[00F8FBFD]
+35 A35='SANDAL CROCS GESPER CEPER'[00203864]
+36 A36='WARNA: PINK'[00F4CCCC] | D36='Total: 1'[00F4CCCC]
+37 A37='No'[005B9BD5] | B37='Size'[005B9BD5] | C37='Qty'[005B9BD5] | D37='Keterangan'[005B9BD5]
+38 A38=1[00F8FBFD] | B38='38-39'[00F8FBFD] | C38=1[00F8FBFD] | D38=''[00F8FBFD]
+41 A41='RINGKASAN TOTAL PER MODEL'[00203864]
+42 A42='No'[005B9BD5] | B42='Model'[005B9BD5] | C42='Total Qty'[005B9BD5] | D42='Unit'[005B9BD5]
+43 A43=1[00F8FBFD] | B43='SANDAL CROSS 7 CM'[00F8FBFD] | C43=9[00F8FBFD] | D43='Pasang'[00F8FBFD]
+44 A44=2[00F8FBFD] | B44='SANDAL CROCS ANAK POLKA'[00F8FBFD] | C44=1[00F8FBFD] | D44='Pasang'[00F8FBFD]
+45 A45=3[00F8FBFD] | B45='SANDAL CROCS GESPER CEPER'[00F8FBFD] | C45=1[00F8FBFD] | D45='Pasang'[00F8FBFD]
+46 A46=''[00E2F0D9] | B46='TOTAL KESELURUHAN'[00E2F0D9] | C46=11[00E2F0D9] | D46='Pasang'[00E2F0D9]
+48 A48='Dibuat dengan ORDERLIST AI v1.0.0 · 05 Des 2024 07:00'[]
+== app/build/sample-output/Daftar_Pesanan_PERLU_DIPERIKSA.xlsx
+-> Rekap Belanja A1:D19 merges: ['A14:D14', 'A19:D19', 'A1:D1', 'A2:D2', 'A3:D3', 'A4:D4', 'A5:D5', 'A7:D7', 'A8:C8']
+1 A1='CUSTOMER Bu Ani'[00203864]
+2 A2='DAFTAR KEBUTUHAN BELANJA'[]
+3 A3='Tanggal 05 Des 2024  ·  Parser lokal  ·  1 model  ·  1 warna  ·  2 baris ukuran'[]
+4 A4='TOTAL KESELURUHAN: 2 Pasang'[00E2F0D9]
+5 A5='PERHATIAN: 3 data perlu diperiksa. Total di bawah dapat berubah setelah data dilengkapi.'[00FFE699]
+7 A7='WARNA ANEH'[00203864]
+8 A8='WARNA: TANPA WARNA'[00FFE699] | D8='Total: 2'[00FFE699]
+9 A9='No'[005B9BD5] | B9='Size'[005B9BD5] | C9='Qty'[005B9BD5] | D9='Keterangan'[005B9BD5]
+10 A10=1[00FCE4D6] | B10='36-37'[00FCE4D6] | C10=2[00FCE4D6] | D10='[PERIKSA]'[00FCE4D6]
+11 A11=2[00FCE4D6] | B11='40-41'[00FCE4D6] | C11='-'[00FCE4D6] | D11='Qty belum tertulis · [PERIKSA]'[00FCE4D6]
+14 A14='RINGKASAN TOTAL PER MODEL'[00203864]
+15 A15='No'[005B9BD5] | B15='Model'[005B9BD5] | C15='Total Qty'[005B9BD5] | D15='Unit'[005B9BD5]
+16 A16=1[00F8FBFD] | B16='WARNA ANEH'[00F8FBFD] | C16=2[00F8FBFD] | D16='Pasang'[00F8FBFD]
+17 A17=''[00E2F0D9] | B17='TOTAL KESELURUHAN'[00E2F0D9] | C17=2[00E2F0D9] | D17='Pasang'[00E2F0D9]
+19 A19='Dibuat dengan ORDERLIST AI v1.0.0 · 05 Des 2024 07:00'[]
+-> Perlu Diperiksa A1:E9 merges: ['A1:E1', 'A2:E2', 'A9:E9']
+1 A1='DATA YANG PERLU DIPERIKSA'[00FFE699]
+2 A2='Baris di bawah berasal dari teks asli WhatsApp dan belum dipahami sepenuhnya. Total pada sheet "Rekap Belanja" dapat berubah setelah data ini dilengkapi.'[]
+4 A4='No'[005B9BD5] | B4='Teks Asli'[005B9BD5] | C4='Alasan'[005B9BD5] | D4='Model'[005B9BD5] | E4='Warna'[005B9BD5]
+5 A5=1[00F8FBFD] | B5='tolong kirim besok ya kak'[00F8FBFD] | C5='Baris catatan, bukan data pesanan'[00F8FBFD] | D5='WARNA ANEH'[00F8FBFD] | E5='TANPA WARNA'[00F8FBFD]
+6 A6=2[00F8FBFD] | B6='36-37 = 2'[00F8FBFD] | C6='Perlu konfirmasi'[00F8FBFD] | D6='WARNA ANEH'[00F8FBFD] | E6='TANPA WARNA'[00F8FBFD]
+7 A7=3[00F8FBFD] | B7='40-41 ='[00F8FBFD] | C7='Qty belum terbaca'[00F8FBFD] | D7='WARNA ANEH'[00F8FBFD] | E7='TANPA WARNA'[00F8FBFD]
+9 A9='Dibuat dengan ORDERLIST AI v1.0.0 · 05 Des 2024 07:00'[]
+```
