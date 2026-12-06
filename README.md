@@ -53,17 +53,24 @@ Memeriksa data → Selesai`, lengkap dengan detail nyata (jumlah baris, model, w
   apa adanya, dan bisa diperbaiki manual menjadi baris pesanan.
 
 ### Generate Excel
-Workbook berisi:
-1. **DAFTAR PESANAN** — judul, nama customer, tanggal, sumber analisis, peringatan bila ada data
-   belum valid, band per model bernomor (`MODEL 1 • GESPER TINGGI`), band per warna,
-   tabel *No / Ukuran / Qty / Keterangan*, subtotal per warna, total per model, total keseluruhan,
-   footer aplikasi. Model/warna yang masih berupa penanda (`TANPA MODEL`, `TANPA WARNA`)
-   diberi warna peringatan agar mudah terlihat saat dicetak.
-2. **RINGKASAN** — tabel model × warna × jumlah ukuran × qty + subtotal per model.
-3. **PERLU DIPERIKSA** — hanya dibuat bila ada data yang belum final (teks asli, alasan, konteks).
+Susunan file **mengikuti contoh `Rekap_Belanja_Okta_Cideng_Rapi.xlsx`** yang di-upload:
 
-Format cetak: A4 portrait, *fit to width*, margin rapi, baris header berulang, border jelas,
-header berwarna, lebar kolom diatur, siap dibuka di **Microsoft Excel** dan **Google Sheets**.
+1. **Rekap Belanja** (satu sheet utama):
+   - baris 1 `CUSTOMER HELNI MAJALENGKA` — band navy, huruf putih, rata tengah;
+   - baris 2 `DAFTAR KEBUTUHAN BELANJA` — navy, rata tengah;
+   - baris 3 ringkas: tanggal · sumber analisis · jumlah model/warna/baris ukuran;
+   - baris 4 `TOTAL KESELURUHAN: 11 Pasang` — band hijau muda, langsung terlihat di atas;
+   - **per model**: band navy berisi nama model apa adanya dari catatan;
+   - **per warna**: band rose `WARNA: BURGANDY` + `Total: 3` di kolom kanan;
+   - tabel `No | Size | Qty | Keterangan` (header biru, baris data baris tipis,
+     ukuran tunggal seperti `37` ditulis sebagai angka, rentang `36-37` tetap teks);
+   - penutup `RINGKASAN TOTAL PER MODEL` (`No | Model | Total Qty | Unit`) + baris
+     `TOTAL KESELURUHAN` berwarna hijau muda.
+2. **Perlu Diperiksa** — hanya dibuat bila ada baris yang belum final (teks asli, alasan,
+   konteks model/warna). Baris yang perlu dicek di sheet utama diberi latar oranye lembut.
+
+Format cetak: A4 portrait, *fit to width*, judul + total diulang di setiap halaman,
+gridline dimatikan, border rapi, siap dibuka di **Microsoft Excel** dan **Google Sheets**.
 
 File disimpan di penyimpanan aplikasi, bisa langsung **dibagikan** (WhatsApp/Drive/email) via
 FileProvider, atau disimpan ke folder **Unduhan/ORDERLIST AI** (Android 10+).

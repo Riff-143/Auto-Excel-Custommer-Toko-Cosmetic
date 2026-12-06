@@ -8,6 +8,7 @@ import com.orderlist.ai.excel.ExcelMeta
 import org.apache.poi.ss.usermodel.FillPatternType
 import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,48 +67,56 @@ class ExcelExporterTest {
         assertTrue("xlsx must not be empty", bytes.size > 4000)
 
         WorkbookFactory.create(ByteArrayInputStream(bytes)).use { workbook ->
-            assertEquals("DAFTAR PESANAN", workbook.getSheetAt(0).sheetName)
-            assertEquals("RINGKASAN", workbook.getSheetAt(1).sheetName)
-            assertEquals("clean data must not create a review sheet", 2, workbook.numberOfSheets)
+            assertEquals(ExcelExporter.SHEET_NAME, workbook.getSheetAt(0).sheetName)
+            assertEquals("clean data must not create a review sheet", 1, workbook.numberOfSheets)
 
             val sheet = workbook.getSheetAt(0)
 
-            // title
-            assertEquals("DAFTAR KEBUTUHAN BELANJA", sheet.getRow(0).getCell(0).stringCellValue)
+            // 1. customer band, then the shopping list title (like Rekap_Belanja_Okta_Cideng_Rapi.xlsx)
+            assertEquals("CUSTOMER HELNI MAJALENGKA", sheet.getRow(0).getCell(0).stringCellValue)
             val titleFont = workbook.getFontAt(sheet.getRow(0).getCell(0).cellStyle.fontIndexAsInt)
-            assertTrue("title must be bold", titleFont.bold)
+            assertTrue("customer band must be bold", titleFont.bold)
             assertEquals(FillPatternType.SOLID_FOREGROUND, sheet.getRow(0).getCell(0).cellStyle.fillPattern)
+            assertEquals("DAFTAR KEBUTUHAN BELANJA", sheet.getRow(1).getCell(0).stringCellValue)
 
-            // customer header
+            // 2. grand total sits at the top, before the model list
+            val totalBand = sheet.getRow(3).getCell(0).stringCellValue
+            assertTrue("total band must show the quantity: $totalBand", totalBand == "TOTAL KESELURUHAN: 11 Pasang")
+
+            // 3. every model / colour / size is present
             val allText = (0..sheet.lastRowNum).mapNotNull { r ->
                 val row = sheet.getRow(r) ?: return@mapNotNull null
                 (0 until 4).mapNotNull { c -> row.getCell(c)?.toString() }.joinToString(" | ")
             }
-            assertTrue(allText.any { it.contains("HELNI MAJALENGKA") })
             assertTrue(allText.any { it.contains("SANDAL CROSS 7 CM") })
             assertTrue(allText.any { it.contains("WARNA: BURGANDY") })
             assertTrue(allText.any { it.contains("WARNA: NUDE / KHAKI") })
-            assertTrue(allText.any { it.contains("TOTAL MODEL") })
-
-            // grand total
-            val totalRow = (0..sheet.lastRowNum).first { r ->
-                sheet.getRow(r)?.getCell(0)?.toString()?.contains("TOTAL KESELURUHAN") == true
-            }
-            assertEquals(11.0, sheet.getRow(totalRow).getCell(2).numericCellValue, 0.0001)
+            assertTrue(allText.contains("No | Size | Qty | Keterangan"))
+            assertTrue(allText.any { it.contains("Total: 3") }) // BURGANDY: 34-35 = 1 and 36-37 = 2
             assertTrue(sheet.mergedRegions.size > 3)
 
-            // print setup ready for A4 portrait, one page wide
+            // 4. summary block closes the sheet with per-model rows and a numeric total
+            assertTrue(allText.any { it.contains("RINGKASAN TOTAL PER MODEL") })
+            val summaryHeader = (0..sheet.lastRowNum).first { r ->
+                sheet.getRow(r)?.getCell(0)?.toString() == "No" &&
+                    sheet.getRow(r)?.getCell(1)?.toString() == "Model"
+            }
+            val summaryRows = (summaryHeader + 1..sheet.lastRowNum).mapNotNull { r ->
+                sheet.getRow(r)?.getCell(1)?.toString()
+            }
+            assertTrue(summaryRows.contains("SANDAL CROSS 7 CM"))
+            assertTrue(summaryRows.contains("SANDAL CROCS GESPER CEPER"))
+            val totalRow = (summaryHeader..sheet.lastRowNum).first { r ->
+                sheet.getRow(r)?.getCell(1)?.toString() == "TOTAL KESELURUHAN"
+            }
+            assertEquals(11.0, sheet.getRow(totalRow).getCell(2).numericCellValue, 0.0001)
+            assertEquals("Pasang", sheet.getRow(totalRow).getCell(3).stringCellValue)
+
+            // 5. print setup ready for A4 portrait, one page wide
             assertEquals(9, sheet.printSetup.paperSize.toInt()) // A4
             assertEquals(1, sheet.printSetup.fitWidth.toInt())
             assertTrue(sheet.getRow(0).height > 0)
-
-            // summary sheet holds per-model subtotals
-            val summary = workbook.getSheetAt(1)
-            val summaryText = (0..summary.lastRowNum).mapNotNull { r ->
-                summary.getRow(r)?.getCell(1)?.toString()
-            }
-            assertTrue(summaryText.any { it.contains("Subtotal SANDAL CROSS 7 CM") })
-            assertTrue(summaryText.any { it.contains("TOTAL KESELURUHAN") })
+            assertFalse("grid lines must be hidden", sheet.isDisplayGridlines)
         }
     }
 
@@ -127,8 +136,8 @@ class ExcelExporterTest {
         File(sampleDir(), "Daftar_Pesanan_PERLU_DIPERIKSA.xlsx").writeBytes(bytes)
 
         WorkbookFactory.create(ByteArrayInputStream(bytes)).use { workbook ->
-            assertEquals(3, workbook.numberOfSheets)
-            val review = workbook.getSheet("PERLU DIPERIKSA")
+            assertEquals(2, workbook.numberOfSheets)
+            val review = workbook.getSheet(ExcelExporter.REVIEW_SHEET_NAME)
             assertNotNull(review)
             val text = (0..review.lastRowNum).mapNotNull { r -> review.getRow(r)?.getCell(1)?.toString() }
             assertTrue(text.any { it.contains("tolong kirim besok") })
@@ -149,8 +158,9 @@ class ExcelExporterTest {
         val bytes = exporter.exportToBytes(edited, meta)
         WorkbookFactory.create(ByteArrayInputStream(bytes)).use { workbook ->
             val sheet = workbook.getSheetAt(0)
+            assertTrue(sheet.getRow(3).getCell(0).stringCellValue == "TOTAL KESELURUHAN: 7 Pasang")
             val totalRow = (0..sheet.lastRowNum).first { r ->
-                sheet.getRow(r)?.getCell(0)?.toString()?.contains("TOTAL KESELURUHAN") == true
+                sheet.getRow(r)?.getCell(1)?.toString() == "TOTAL KESELURUHAN"
             }
             assertEquals(7.0, sheet.getRow(totalRow).getCell(2).numericCellValue, 0.0001)
         }
@@ -160,7 +170,7 @@ class ExcelExporterTest {
     fun `file name is safe for sharing`() {
         val analysis = sampleAnalysis()
         val name = ExcelExporter.fileName(analysis, meta)
-        assertTrue(name.startsWith("Daftar-Pesanan-HELNI-MAJALENGKA-"))
+        assertTrue(name.startsWith("Rekap-Belanja-HELNI-MAJALENGKA-"))
         assertTrue(name.endsWith(".xlsx"))
         assertTrue(name.none { it == '/' || it == '\\' || it == ':' })
     }

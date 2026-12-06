@@ -1,9 +1,12 @@
 package com.orderlist.ai.excel
 
+import com.orderlist.ai.domain.model.ColorGroup
 import com.orderlist.ai.domain.model.FlatItem
 import com.orderlist.ai.domain.model.ItemFlag
 import com.orderlist.ai.domain.model.OrderAnalysis
+import com.orderlist.ai.domain.model.OrderItem
 import com.orderlist.ai.domain.model.flatItems
+import org.dhatim.fastexcel.BorderSide
 import org.dhatim.fastexcel.BorderStyle
 import org.dhatim.fastexcel.PaperSize
 import org.dhatim.fastexcel.Workbook
@@ -25,22 +28,23 @@ data class ExcelMeta(
 /**
  * Builds the customer shopping-list workbook.
  *
- * Layout (sheet "DAFTAR PESANAN"):
+ * The layout copies the shop's own recap file (`Rekap_Belanja_Okta_Cideng_Rapi.xlsx`):
+ *
  * ```
- * ┌──────────────────────────────────────────┐
- * │ DAftar Kebutuhan Belanja (title band)    │
- * │ CUSTOMER | BUDI                          │
- * │ TANGGAL  | 05 Des 2025 · 12 pasang       │
- * ├──────────────────────────────────────────┤
- * │ MODEL  •  SANDAL CROSS 7 CM              │  <- model band
- * │ WARNA: BLUE                              │  <- colour band
- * │ No | Ukuran | Qty | Keterangan           │
- * │ 1  | 36-37  | 1   |                      │
- * │ Subtotal BLUE                    1       │
- * │ TOTAL MODEL — SANDAL CROSS 7 CM  9       │
- * └──────────────────────────────────────────┘
+ * A1:D1  CUSTOMER HELNI MAJALENGKA          (navy band)
+ * A2     DAFTAR KEBUTUHAN BELANJA            (navy text, centred)
+ * A3     Tanggal 05 Des 2025 · 3 model ...   (small grey)
+ * A4:D4  TOTAL KESELURUHAN: 11 Pasang        (soft green band)
+ * A6:D6  SANDAL CROSS 7 CM                   (navy band)
+ * A7:C7  WARNA: BLUE          |  D7 Total: 2 (rose band)
+ * A8:D8  No | Size | Qty | Keterangan        (blue header)
+ * A9:D9  1  | 36-37 | 1  |                   (light row)
+ * ...
+ *        RINGKASAN TOTAL PER MODEL           (navy band)
+ *        No | Model | Total Qty | Unit       (blue header)
+ *        TOTAL KESELURUHAN | 11 | Pasang     (green band)
  * ```
- * plus a "RINGKASAN" sheet and, when needed, a "PERLU DIPERIKSA" sheet.
+ * plus a "PERLU DIPERIKSA" sheet when some line still needs a human decision.
  */
 class ExcelExporter {
 
@@ -48,7 +52,6 @@ class ExcelExporter {
         val workbook = Workbook(out, "ORDERLIST AI", "1.0")
         try {
             writeOrderSheet(workbook, analysis, meta)
-            writeSummarySheet(workbook, analysis, meta)
             val reviewRows = buildReviewRows(analysis)
             if (reviewRows.isNotEmpty()) writeReviewSheet(workbook, analysis, reviewRows, meta)
             workbook.finish()
@@ -63,215 +66,128 @@ class ExcelExporter {
         return buffer.toByteArray()
     }
 
-    // ---------------------------------------------------------------- sheet 1
+    // ---------------------------------------------------------------- main sheet
 
     private fun writeOrderSheet(workbook: Workbook, analysis: OrderAnalysis, meta: ExcelMeta) {
-        val ws = workbook.newWorksheet("DAFTAR PESANAN")
-        ws.width(0, 6.5)
-        ws.width(1, 17.0)
-        ws.width(2, 9.5)
-        ws.width(3, 34.0)
+        val ws = workbook.newWorksheet(SHEET_NAME)
         ws.hideGridLines()
+        ws.width(0, 9.0)
+        ws.width(1, 26.0)
+        ws.width(2, 12.0)
+        ws.width(3, 30.0)
 
         var row = 0
 
-        // title
-        ws.value(row, 0, "DAFTAR KEBUTUHAN BELANJA")
+        // 1. customer band
+        val customer = analysis.customerName.ifBlank { "TANPA NAMA CUSTOMER" }
+        ws.value(row, 0, "CUSTOMER $customer")
         ws.range(row, 0, row, 3).merge()
         ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.TITLE_SIZE)
-            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
-            .horizontalAlignment("center").verticalAlignment("center").set()
+            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.NAVY)
+            .horizontalAlignment("center").verticalAlignment("center").wrapText(true).set()
         ws.rowHeight(row, 30.0)
         row++
 
-        // customer + date block
-        val customer = analysis.customerName.ifBlank { "Tanpa nama customer" }
-        ws.value(row, 0, "CUSTOMER")
-        ws.value(row, 1, customer)
-        ws.range(row, 1, row, 3).merge()
-        styleLabel(ws, row, 0)
-        ws.range(row, 1, row, 3).style().bold().fontName(ExcelTheme.FONT)
-            .fontSize(ExcelTheme.SUB_BAND_SIZE).fontColor(ExcelTheme.TEXT_DARK)
-            .verticalAlignment("center").borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-        ws.rowHeight(row, 21.0)
+        // 2. shopping list title
+        ws.value(row, 0, "DAFTAR KEBUTUHAN BELANJA")
+        ws.range(row, 0, row, 3).merge()
+        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BAND_SIZE)
+            .fontColor(ExcelTheme.NAVY)
+            .horizontalAlignment("center").verticalAlignment("center").set()
+        ws.rowHeight(row, 24.0)
         row++
 
-        ws.value(row, 0, "TANGGAL")
-        ws.value(row, 1, "${formatDate(meta)}  ·  ${analysis.totalModels_} model  ·  ${analysis.totalColors} warna")
-        ws.range(row, 1, row, 3).merge()
-        styleLabel(ws, row, 0)
-        ws.range(row, 1, row, 3).style().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-            .fontColor(ExcelTheme.TEXT_DARK).verticalAlignment("center")
-            .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-        ws.rowHeight(row, 19.0)
-        row++
-
-        ws.value(row, 0, "Sumber")
-        val engineLine = buildString {
-            append(analysis.engineName)
-            if (analysis.totalQty > 0) append("  ·  ${analysis.totalQty} pasang")
-            append("  ·  ${analysis.totalSizes} baris ukuran")
-        }
-        ws.value(row, 1, engineLine)
-        ws.range(row, 1, row, 3).merge()
-        styleLabel(ws, row, 0)
-        ws.range(row, 1, row, 3).style().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-            .fontColor(ExcelTheme.TEXT_MUTED).verticalAlignment("center")
-            .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
+        // 3. compact meta line
+        ws.value(row, 0, metaLine(analysis, meta))
+        ws.range(row, 0, row, 3).merge()
+        ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
+            .fontColor(ExcelTheme.TEXT_MUTED)
+            .horizontalAlignment("center").verticalAlignment("center").wrapText(true).set()
         ws.rowHeight(row, 18.0)
         row++
 
-        // warning banner when the data is not final
+        // 4. grand total right at the top, exactly like the shop recap
+        ws.value(row, 0, "TOTAL KESELURUHAN: ${analysis.totalQty} $UNIT")
+        ws.range(row, 0, row, 3).merge()
+        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(13)
+            .fontColor(ExcelTheme.TOTAL_TEXT).fillColor(ExcelTheme.TOTAL_BG)
+            .horizontalAlignment("center").verticalAlignment("center")
+            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.TOTAL_TEXT).set()
+        ws.rowHeight(row, 27.0)
+        row++
+
+        // 5. warning when the numbers are not final yet
         analysis.totalsWarning?.let { warning ->
             ws.value(row, 0, "PERHATIAN: $warning")
             ws.range(row, 0, row, 3).merge()
             ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                .bold().fontColor("7A4E00").fillColor(ExcelTheme.WARNING)
-                .horizontalAlignment("left").verticalAlignment("center")
-                .wrapText(true)
-                .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.WARNING_BORDER).set()
-            ws.rowHeight(row, 30.0)
+                .bold().fontColor(ExcelTheme.WARNING_TEXT).fillColor(ExcelTheme.WARNING)
+                .horizontalAlignment("left").verticalAlignment("center").wrapText(true).set()
+            ws.rowHeight(row, 32.0)
             row++
         }
 
         row++ // spacer
 
-        analysis.models.forEachIndexed { modelIndex, model ->
+        // 6. one block per model: model band, then a table per colour
+        analysis.models.forEach { model ->
             val placeholderModel = model.name == "TANPA MODEL"
-            val bandFill = if (placeholderModel) ExcelTheme.WARNING else ExcelTheme.PRIMARY_LIGHT
-            val bandText = if (placeholderModel) "7A4E00" else ExcelTheme.WHITE
-            ws.value(row, 0, "MODEL ${modelIndex + 1}  •  ${model.name}")
-            ws.value(row, 3, "${model.totalQty} pasang")
-            ws.range(row, 0, row, 2).merge()
+            ws.value(row, 0, model.name)
+            ws.range(row, 0, row, 3).merge()
             ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BAND_SIZE)
-                .fontColor(bandText).fillColor(bandFill)
+                .fontColor(if (placeholderModel) ExcelTheme.WARNING_TEXT else ExcelTheme.WHITE)
+                .fillColor(if (placeholderModel) ExcelTheme.WARNING else ExcelTheme.NAVY)
                 .horizontalAlignment("left").verticalAlignment("center").wrapText(true).set()
-            ws.style(row, 3).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                .fontColor(bandText).fillColor(bandFill)
-                .horizontalAlignment("right").verticalAlignment("center").set()
             ws.rowHeight(row, if (model.name.length > 30) 32.0 else 24.0)
             row++
 
             model.colors.forEach { color ->
-                val placeholderColor = color.name == "TANPA WARNA"
-                val colorFill = if (placeholderColor) ExcelTheme.REVIEW else ExcelTheme.SURFACE
-                ws.value(row, 0, "    WARNA: ${color.name}")
-                ws.value(row, 3, "${color.items.size} ukuran  ·  ${color.totalQty} pasang")
-                ws.range(row, 0, row, 2).merge()
-                ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
-                    .fontColor(if (placeholderColor) "7A4E00" else ExcelTheme.TEXT_DARK)
-                    .fillColor(colorFill)
-                    .horizontalAlignment("left").verticalAlignment("center").set()
-                ws.style(row, 3).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-                    .fontColor(ExcelTheme.TEXT_MUTED).fillColor(colorFill)
-                    .horizontalAlignment("right").verticalAlignment("center").set()
-                ws.rowHeight(row, 20.0)
-                row++
-
-                // table header
-                listOf("No", "Ukuran", "Qty", "Keterangan").forEachIndexed { column, title ->
-                    ws.value(row, column, title)
-                    ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                        .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.TABLE_HEADER)
-                        .horizontalAlignment(if (column == 3) "left" else "center")
-                        .verticalAlignment("center")
-                        .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                }
-                ws.rowHeight(row, 20.0)
-                row++
-
-                color.items.forEachIndexed { index, item ->
-                    val zebra = index % 2 == 1
-                    val fill = when {
-                        item.needsReview -> ExcelTheme.REVIEW
-                        zebra -> ExcelTheme.SURFACE_ALT
-                        else -> null
-                    }
-                    val note = buildItemNote(item)
-                    ws.value(row, 0, index + 1)
-                    ws.value(row, 1, item.size.ifBlank { "-" })
-                    if (item.qty != null) ws.value(row, 2, item.qty) else ws.value(row, 2, "-")
-                    ws.value(row, 3, note)
-                    styleBodyCell(ws, row, 0, fill, align = "center")
-                    styleBodyCell(ws, row, 1, fill, align = "center", bold = true)
-                    styleBodyCell(ws, row, 2, fill, align = "center", bold = true)
-                    styleBodyCell(ws, row, 3, fill, align = "left", wrap = true)
-                    row++
-                }
-
-                // subtotal per colour
-                ws.value(row, 0, "Subtotal ${color.name}")
-                ws.range(row, 0, row, 1).merge()
-                ws.value(row, 2, color.totalQty)
-                ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                    .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.SURFACE_ALT)
-                    .horizontalAlignment("right").verticalAlignment("center")
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                ws.style(row, 1).fillColor(ExcelTheme.SURFACE_ALT)
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                ws.style(row, 2).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                    .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.SURFACE_ALT)
-                    .horizontalAlignment("center").verticalAlignment("center")
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                ws.style(row, 3).fillColor(ExcelTheme.SURFACE_ALT)
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                row++
+                row = writeColorBlock(ws, row, color)
+                row++ // blank line between colour blocks
             }
-
-            // model total
-            ws.value(row, 0, "TOTAL MODEL — ${model.name}")
-            ws.range(row, 0, row, 1).merge()
-            ws.value(row, 2, model.totalQty)
-            ws.value(row, 3, "${model.sizes} baris ukuran")
-            ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.ACCENT)
-                .horizontalAlignment("right").verticalAlignment("center")
-                .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-            ws.style(row, 1).fillColor(ExcelTheme.ACCENT)
-                .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-            ws.style(row, 2).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.ACCENT)
-                .horizontalAlignment("center").verticalAlignment("center")
-                .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-            ws.style(row, 3).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.ACCENT)
-                .horizontalAlignment("right").verticalAlignment("center")
-                .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-            ws.rowHeight(row, 22.0)
-            row++
-            row++ // spacer between models
         }
 
-        // grand total
-        ws.value(row, 0, "TOTAL KESELURUHAN")
-        ws.range(row, 0, row, 1).merge()
-        ws.value(row, 2, analysis.totalQty)
-        ws.value(row, 3, "${analysis.totalModels_} model · ${analysis.totalColors} warna · ${analysis.totalSizes} baris")
-        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(13)
-            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
-            .horizontalAlignment("right").verticalAlignment("center")
-            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-        ws.style(row, 1).fillColor(ExcelTheme.PRIMARY)
-            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-        ws.style(row, 2).bold().fontName(ExcelTheme.FONT).fontSize(13)
-            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
-            .horizontalAlignment("center").verticalAlignment("center")
-            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-        ws.style(row, 3).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
-            .horizontalAlignment("right").verticalAlignment("center")
-            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-        ws.rowHeight(row, 26.0)
-        row += 2
+        // 7. summary section, at the bottom like the reference file
+        row++
+        ws.value(row, 0, "RINGKASAN TOTAL PER MODEL")
+        ws.range(row, 0, row, 3).merge()
+        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BAND_SIZE)
+            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.NAVY)
+            .horizontalAlignment("left").verticalAlignment("center").set()
+        ws.rowHeight(row, 24.0)
+        row++
 
-        // footnote
-        ws.value(row, 0, "Dibuat dengan ORDERLIST AI v${meta.appVersion} · ${formatTimestamp(meta)} · Total ${analysis.totalQty} pasang")
+        listOf("No", "Model", "Total Qty", "Unit").forEachIndexed { column, title ->
+            tableHeader(ws, row, column, title)
+        }
+        row++
+
+        analysis.models.forEachIndexed { index, model ->
+            ws.value(row, 0, index + 1)
+            ws.value(row, 1, model.name)
+            ws.value(row, 2, model.totalQty)
+            ws.value(row, 3, UNIT)
+            (0..3).forEach { column -> dataCell(ws, row, column, alignLeft = column == 1) }
+            row++
+        }
+
+        // total of the summary block (numeric, so it stays correct in every viewer)
+        ws.value(row, 0, "")
+        ws.value(row, 1, "TOTAL KESELURUHAN")
+        ws.value(row, 2, analysis.totalQty)
+        ws.value(row, 3, UNIT)
+        (0..3).forEach { column -> totalCell(ws, row, column, alignLeft = column == 1) }
+        ws.rowHeight(row, 22.0)
+        row++
+
+        // 8. footer
+        row++
+        ws.value(row, 0, "Dibuat dengan ORDERLIST AI v${meta.appVersion} · ${formatTimestamp(meta)}")
         ws.range(row, 0, row, 3).merge()
         ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
             .fontColor(ExcelTheme.TEXT_MUTED).horizontalAlignment("right").set()
 
-
-        // print setup: A4 portrait, fit to one page wide, header rows repeated
+        // 9. print setup: A4 portrait, one page wide, title block repeated
         ws.paperSize(PaperSize.A4_PAPER)
         ws.pageOrientation("portrait")
         ws.setFitToPage(true)
@@ -279,8 +195,8 @@ class ExcelExporter {
         ws.fitToHeight(0.toShort())
         ws.topMargin(0.6f)
         ws.bottomMargin(0.6f)
-        ws.leftMargin(0.5f)
-        ws.rightMargin(0.5f)
+        ws.leftMargin(0.4f)
+        ws.rightMargin(0.4f)
         ws.headerMargin(0.3f)
         ws.footerMargin(0.3f)
         ws.printInColor()
@@ -288,115 +204,62 @@ class ExcelExporter {
         ws.freezePane(0, 4)
     }
 
-    // ---------------------------------------------------------------- sheet 2
+    /** Writes one colour block (`WARNA: …`, table header, items) and returns the next free row. */
+    private fun writeColorBlock(ws: Worksheet, startRow: Int, color: ColorGroup): Int {
+        var row = startRow
+        val placeholder = color.name == "TANPA WARNA"
+        val bandFill = if (placeholder) ExcelTheme.WARNING else ExcelTheme.COLOUR_BAND
+        val bandText = if (placeholder) ExcelTheme.WARNING_TEXT else ExcelTheme.TEXT_DARK
 
-    private fun writeSummarySheet(workbook: Workbook, analysis: OrderAnalysis, meta: ExcelMeta) {
-        val ws = workbook.newWorksheet("RINGKASAN")
-        ws.width(0, 6.5)
-        ws.width(1, 40.0)
-        ws.width(2, 26.0)
-        ws.width(3, 14.0)
-        ws.width(4, 10.0)
-        ws.hideGridLines()
-
-        var row = 0
-        ws.value(row, 0, "RINGKASAN PESANAN")
-        ws.range(row, 0, row, 4).merge()
-        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.TITLE_SIZE)
-            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
+        ws.value(row, 0, "WARNA: ${color.name}")
+        ws.range(row, 0, row, 2).merge()
+        ws.value(row, 3, "Total: ${color.totalQty}")
+        ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
+            .fontColor(bandText).fillColor(bandFill)
+            .horizontalAlignment("left").verticalAlignment("center").set()
+        ws.style(row, 3).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
+            .fontColor(bandText).fillColor(bandFill)
             .horizontalAlignment("center").verticalAlignment("center").set()
-        ws.rowHeight(row, 28.0)
+        ws.rowHeight(row, 20.0)
         row++
 
-        ws.value(row, 0, "Customer: ${analysis.customerName.ifBlank { "Tanpa nama customer" }}  ·  ${formatDate(meta)}")
-        ws.range(row, 0, row, 4).merge()
-        ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-            .fontColor(ExcelTheme.TEXT_DARK).horizontalAlignment("center").set()
-        row++
-
-        row++
-
-        val headerRow = row
-        listOf("No", "Model", "Warna", "Jumlah Size", "Qty").forEachIndexed { column, title ->
-            ws.value(row, column, title)
-            ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.TABLE_HEADER)
-                .horizontalAlignment(if (column == 1 || column == 2) "left" else "center")
-                .verticalAlignment("center")
-                .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
+        listOf("No", "Size", "Qty", "Keterangan").forEachIndexed { column, title ->
+            tableHeader(ws, row, column, title)
         }
-        ws.rowHeight(row, 22.0)
         row++
 
-        var index = 0
-        analysis.models.forEach { model ->
-            model.colors.forEach { color ->
-                index++
-                ws.value(row, 0, index)
-                ws.value(row, 1, model.name)
-                ws.value(row, 2, color.name)
-                ws.value(row, 3, color.items.size)
-                ws.value(row, 4, color.totalQty)
-                listOf(0, 1, 2, 3, 4).forEach { column ->
-                    ws.style(row, column).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                        .fontColor(ExcelTheme.TEXT_DARK)
-                        .horizontalAlignment(if (column == 1 || column == 2) "left" else "center")
-                        .verticalAlignment("center")
-                        .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-                }
-                row++
-            }
-            ws.value(row, 0, "")
-            ws.value(row, 1, "Subtotal ${model.name}")
-            ws.range(row, 1, row, 2).merge()
-            ws.value(row, 3, model.sizes)
-            ws.value(row, 4, model.totalQty)
-            listOf(0, 1, 2, 3, 4).forEach { column ->
-                ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                    .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.SURFACE)
-                    .horizontalAlignment(if (column == 1) "right" else "center")
-                    .verticalAlignment("center")
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
-            }
+        color.items.forEachIndexed { index, item ->
+            ws.value(row, 0, index + 1)
+            writeSize(ws, row, item)
+            if (item.qty != null) ws.value(row, 2, item.qty) else ws.value(row, 2, "-")
+            ws.value(row, 3, buildItemNote(item))
+            (0..3).forEach { column -> dataCell(ws, row, column, review = item.needsReview) }
             row++
         }
-
-        ws.value(row, 0, "")
-        ws.value(row, 1, "TOTAL KESELURUHAN")
-        ws.range(row, 1, row, 2).merge()
-        ws.value(row, 3, analysis.totalSizes)
-        ws.value(row, 4, analysis.totalQty)
-        listOf(0, 1, 2, 3, 4).forEach { column ->
-            ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SUB_BAND_SIZE)
-                .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.PRIMARY)
-                .horizontalAlignment(if (column == 1) "right" else "center")
-                .verticalAlignment("center")
-                .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.PRIMARY).set()
-        }
-        row++
-
-        row++
-        ws.value(row, 0, "Dibuat dengan ORDERLIST AI v${meta.appVersion} · ${formatTimestamp(meta)}")
-        ws.range(row, 0, row, 4).merge()
-        ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
-            .fontColor(ExcelTheme.TEXT_MUTED).horizontalAlignment("right").set()
-
-        ws.paperSize(PaperSize.A4_PAPER)
-        ws.pageOrientation("portrait")
-        ws.setFitToPage(true)
-        ws.fitToWidth(1.toShort())
-        ws.fitToHeight(0.toShort())
-        ws.topMargin(0.6f)
-        ws.bottomMargin(0.6f)
-        ws.leftMargin(0.5f)
-        ws.rightMargin(0.5f)
-        ws.printInColor()
-        ws.repeatRows(headerRow, headerRow)
+        return row
     }
 
-    // ---------------------------------------------------------------- sheet 3
+    /** `37` is written as a number (like the reference recap), `36-37` stays text. */
+    private fun writeSize(ws: Worksheet, row: Int, item: OrderItem) {
+        val size = item.size.trim()
+        val numeric = size.isNotEmpty() && size.length <= 3 && size.all { it.isDigit() }
+        if (numeric) {
+            ws.value(row, 1, size.toInt())
+        } else {
+            ws.value(row, 1, size.ifBlank { "-" })
+        }
+    }
 
-    private data class ReviewRow(val source: String, val reason: String, val model: String, val color: String, val size: String, val qty: String)
+    // ---------------------------------------------------------------- review sheet
+
+    private data class ReviewRow(
+        val source: String,
+        val reason: String,
+        val model: String,
+        val color: String,
+        val size: String,
+        val qty: String,
+    )
 
     private fun buildReviewRows(analysis: OrderAnalysis): List<ReviewRow> {
         val rows = mutableListOf<ReviewRow>()
@@ -437,40 +300,44 @@ class ExcelExporter {
         return reasons.ifEmpty { listOf("Perlu konfirmasi") }.joinToString(", ")
     }
 
-    private fun writeReviewSheet(workbook: Workbook, analysis: OrderAnalysis, rows: List<ReviewRow>, meta: ExcelMeta) {
-        val ws = workbook.newWorksheet("PERLU DIPERIKSA")
+    private fun writeReviewSheet(
+        workbook: Workbook,
+        analysis: OrderAnalysis,
+        rows: List<ReviewRow>,
+        meta: ExcelMeta,
+    ) {
+        val ws = workbook.newWorksheet(REVIEW_SHEET_NAME)
+        ws.hideGridLines()
         ws.width(0, 6.0)
         ws.width(1, 46.0)
         ws.width(2, 32.0)
-        ws.width(3, 30.0)
-        ws.width(4, 20.0)
-        ws.hideGridLines()
+        ws.width(3, 28.0)
+        ws.width(4, 18.0)
 
         var row = 0
         ws.value(row, 0, "DATA YANG PERLU DIPERIKSA")
         ws.range(row, 0, row, 4).merge()
         ws.style(row, 0).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.TITLE_SIZE)
-            .fontColor("7A4E00").fillColor(ExcelTheme.WARNING)
+            .fontColor(ExcelTheme.WARNING_TEXT).fillColor(ExcelTheme.WARNING)
             .horizontalAlignment("center").verticalAlignment("center").set()
-        ws.rowHeight(row, 28.0)
+        ws.rowHeight(row, 30.0)
         row++
 
-        ws.value(row, 0, "Data di bawah berasal dari teks asli WhatsApp dan belum sepenuhnya dipahami. Total pada sheet lain dapat berubah setelah data ini dilengkapi.")
+        ws.value(
+            row,
+            0,
+            "Baris di bawah berasal dari teks asli WhatsApp dan belum dipahami sepenuhnya. " +
+                "Total pada sheet \"$SHEET_NAME\" dapat berubah setelah data ini dilengkapi.",
+        )
         ws.range(row, 0, row, 4).merge()
         ws.style(row, 0).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.SMALL_SIZE)
             .fontColor(ExcelTheme.TEXT_MUTED).wrapText(true).horizontalAlignment("left").set()
         ws.rowHeight(row, 32.0)
-        row++
-
-        row++
+        row += 2
 
         val headerRow = row
         listOf("No", "Teks Asli", "Alasan", "Model", "Warna").forEachIndexed { column, title ->
-            ws.value(row, column, title)
-            ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.TABLE_HEADER)
-                .horizontalAlignment("center").verticalAlignment("center")
-                .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
+            tableHeader(ws, row, column, title)
         }
         row++
 
@@ -480,15 +347,13 @@ class ExcelExporter {
             ws.value(row, 2, item.reason)
             ws.value(row, 3, item.model)
             ws.value(row, 4, item.color)
-            val rowFill = if (index % 2 == 1) ExcelTheme.SURFACE_ALT else null
             (0..4).forEach { column ->
-                var style = ws.style(row, column).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-                    .fontColor(ExcelTheme.TEXT_DARK)
+                ws.style(row, column).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
+                    .fontColor(ExcelTheme.TEXT_DARK).fillColor(ExcelTheme.ROW_TINT)
                     .horizontalAlignment(if (column == 0) "center" else "left")
                     .verticalAlignment("center").wrapText(column != 0)
-                    .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER)
-                if (rowFill != null) style = style.fillColor(rowFill)
-                style.set()
+                    .borderStyle(BorderSide.BOTTOM, BorderStyle.THIN)
+                    .borderColor(BorderSide.BOTTOM, ExcelTheme.BORDER).set()
             }
             row++
         }
@@ -504,40 +369,54 @@ class ExcelExporter {
         ws.setFitToPage(true)
         ws.fitToWidth(1.toShort())
         ws.fitToHeight(0.toShort())
+        ws.topMargin(0.6f)
+        ws.bottomMargin(0.6f)
+        ws.leftMargin(0.4f)
+        ws.rightMargin(0.4f)
+        ws.printInColor()
         ws.repeatRows(headerRow, headerRow)
+    }
+
+    // ---------------------------------------------------------------- cell styles
+
+    private fun tableHeader(ws: Worksheet, row: Int, column: Int, title: String) {
+        ws.value(row, column, title)
+        ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
+            .fontColor(ExcelTheme.WHITE).fillColor(ExcelTheme.TABLE_BLUE)
+            .horizontalAlignment("center").verticalAlignment("center")
+            .borderStyle(BorderSide.BOTTOM, BorderStyle.MEDIUM)
+            .borderColor(BorderSide.BOTTOM, ExcelTheme.NAVY).set()
+    }
+
+    private fun dataCell(ws: Worksheet, row: Int, column: Int, alignLeft: Boolean = false, review: Boolean = false) {
+        ws.style(row, column).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
+            .fontColor(ExcelTheme.TEXT_DARK)
+            .fillColor(if (review) ExcelTheme.REVIEW else ExcelTheme.ROW_TINT)
+            .horizontalAlignment(if (alignLeft) "left" else "center")
+            .verticalAlignment("center").wrapText(alignLeft)
+            .borderStyle(BorderSide.BOTTOM, BorderStyle.THIN)
+            .borderColor(BorderSide.BOTTOM, ExcelTheme.BORDER).set()
+    }
+
+    private fun totalCell(ws: Worksheet, row: Int, column: Int, alignLeft: Boolean = false) {
+        ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
+            .fontColor(ExcelTheme.TOTAL_TEXT).fillColor(ExcelTheme.TOTAL_BG)
+            .horizontalAlignment(if (alignLeft) "left" else "center")
+            .verticalAlignment("center")
+            .borderStyle(BorderStyle.MEDIUM).borderColor(ExcelTheme.TOTAL_TEXT).set()
     }
 
     // ---------------------------------------------------------------- helpers
 
-    private fun styleLabel(ws: Worksheet, row: Int, column: Int) {
-        ws.style(row, column).bold().fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-            .fontColor(ExcelTheme.TEXT_MUTED).fillColor(ExcelTheme.SURFACE)
-            .horizontalAlignment("left").verticalAlignment("center")
-            .borderStyle(BorderStyle.THIN).borderColor(ExcelTheme.BORDER).set()
+    private fun metaLine(analysis: OrderAnalysis, meta: ExcelMeta): String = buildString {
+        append("Tanggal ${formatDate(meta)}")
+        append("  ·  ${analysis.engineName.ifBlank { "Parser lokal" }}")
+        append("  ·  ${analysis.models.size} model")
+        append("  ·  ${analysis.totalColors} warna")
+        append("  ·  ${analysis.totalSizes} baris ukuran")
     }
 
-    private fun styleBodyCell(
-        ws: Worksheet,
-        row: Int,
-        column: Int,
-        fill: String?,
-        align: String,
-        bold: Boolean = false,
-        wrap: Boolean = false,
-    ) {
-        var style = ws.style(row, column).fontName(ExcelTheme.FONT).fontSize(ExcelTheme.BODY_SIZE)
-            .fontColor(ExcelTheme.TEXT_DARK)
-            .horizontalAlignment(align)
-            .verticalAlignment("center")
-            .wrapText(wrap)
-            .borderStyle(BorderStyle.THIN)
-            .borderColor(ExcelTheme.BORDER)
-        if (bold) style = style.bold()
-        if (fill != null) style = style.fillColor(fill)
-        style.set()
-    }
-
-    private fun buildItemNote(item: com.orderlist.ai.domain.model.OrderItem): String {
+    private fun buildItemNote(item: OrderItem): String {
         val notes = mutableListOf<String>()
         if (item.note.isNotBlank()) notes += item.note
         if (item.needsReview) notes += "[PERIKSA]"
@@ -557,6 +436,10 @@ class ExcelExporter {
     }
 
     companion object {
+        const val SHEET_NAME = "Rekap Belanja"
+        const val REVIEW_SHEET_NAME = "Perlu Diperiksa"
+        private const val UNIT = "Pasang"
+
         /** File name used in the share sheet / Downloads folder. */
         fun fileName(analysis: OrderAnalysis, meta: ExcelMeta = ExcelMeta()): String {
             val customer = analysis.customerName.ifBlank { "Tanpa Nama" }
@@ -567,10 +450,7 @@ class ExcelExporter {
                 .ifBlank { "Customer" }
             val format = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US)
             format.timeZone = meta.timeZone
-            return "Daftar-Pesanan-${customer}-${format.format(Date(meta.generatedAt))}.xlsx"
+            return "Rekap-Belanja-${customer}-${format.format(Date(meta.generatedAt))}.xlsx"
         }
     }
 }
-
-/** Small alias so the sheet code reads naturally. */
-private val OrderAnalysis.totalModels_: Int get() = models.size
