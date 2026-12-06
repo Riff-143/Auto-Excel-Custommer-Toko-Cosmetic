@@ -262,10 +262,25 @@ class GeminiDirectClient(
         private const val USER_AGENT = "ORDERLIST-AI-Android/1.0"
         const val DEFAULT_BASE_URL: String = "https://generativelanguage.googleapis.com"
 
-        /** Keeps only characters valid in a Gemini model id, so the URL cannot be manipulated. */
+        /**
+         * Keeps a model id usable in a URL: only `[A-Za-z0-9._-]`, starting with a letter.
+         * Anything that looks like a path (`/`, `..`, `:`) falls back to the default model,
+         * so the setting can never redirect the request to another host or endpoint.
+         */
         fun normalizeModel(raw: String): String {
-            val cleaned = raw.trim().removePrefix("models/").filter { it.isLetterOrDigit() || it == '-' || it == '.' || it == '_' }
-            return cleaned.ifBlank { AiConfig.DEFAULT_GEMINI_MODEL }
+            var candidate = raw.trim()
+            if (candidate.startsWith("models/")) candidate = candidate.removePrefix("models/")
+            if (candidate.contains('/') || candidate.contains("..") || candidate.contains(':')) {
+                return AiConfig.DEFAULT_GEMINI_MODEL
+            }
+            val sanitized = candidate
+                .filter { it.isLetterOrDigit() || it == '-' || it == '.' || it == '_' }
+                .trim('.', '-', '_')
+            return if (sanitized.isNotEmpty() && sanitized.first().isLetter()) {
+                sanitized
+            } else {
+                AiConfig.DEFAULT_GEMINI_MODEL
+            }
         }
 
         /** Structured output schema: forces the model to answer with the shape the app expects. */
