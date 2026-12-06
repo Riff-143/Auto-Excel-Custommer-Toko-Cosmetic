@@ -86,7 +86,7 @@ class DashboardViewModel(
         settings.settings,
         catalog.models,
     ) { stats, recent, exports, config, models ->
-        PartialDashboard(stats, recent, exports.size, config.backendUrl.isNotBlank(), models.size)
+        PartialDashboard(stats, recent, exports.size, config.useAi && config.aiConfig.isConfigured, models.size)
     }.combine(catalog.colors) { partial, colors ->
         DashboardUiState(
             stats = partial.stats,
