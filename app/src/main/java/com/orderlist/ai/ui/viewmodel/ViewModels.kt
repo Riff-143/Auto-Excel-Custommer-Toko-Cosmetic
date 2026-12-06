@@ -8,6 +8,7 @@ import com.orderlist.ai.data.local.OrderEntity
 import com.orderlist.ai.data.local.OrderStats
 import com.orderlist.ai.data.remote.AiApiClient
 import com.orderlist.ai.data.remote.AiHealthResult
+import com.orderlist.ai.data.remote.AiMode
 import com.orderlist.ai.data.repo.AppSettings
 import com.orderlist.ai.data.repo.CatalogRepository
 import com.orderlist.ai.data.repo.ExcelFileStore
@@ -684,6 +685,29 @@ class SettingsViewModel(
 
     fun updateAutoCatalog(enabled: Boolean) {
         viewModelScope.launch { settings.setAutoSaveCatalog(enabled) }
+    }
+
+    fun updateMode(mode: AiMode) {
+        viewModelScope.launch { settings.setAiMode(mode) }
+    }
+
+    /** Saves every AI connection field for the chosen mode; optionally runs a live check. */
+    fun saveConnection(
+        mode: AiMode,
+        backendUrl: String,
+        appToken: String,
+        geminiKey: String,
+        geminiModel: String,
+        thenTest: Boolean = false,
+    ) {
+        viewModelScope.launch {
+            settings.setAiMode(mode)
+            settings.setBackendUrl(backendUrl)
+            settings.setAppToken(appToken)
+            settings.setGeminiKey(geminiKey)
+            settings.setGeminiModel(geminiModel)
+            if (thenTest) testConnection()
+        }
     }
 
     fun testConnection() {

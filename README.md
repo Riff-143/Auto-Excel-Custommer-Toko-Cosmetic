@@ -12,7 +12,7 @@ WhatsApp  →  Tempel teks  →  Analisis AI  →  Periksa & edit  →  Excel si
 | Bahasa | Kotlin + Jetpack Compose (Material 3) |
 | Penyimpanan | Room (SQLite) + DataStore |
 | Excel | FastExcel (`org.dhatim:fastexcel`) — library XLSX murni Java yang kompatibel Android |
-| AI | Backend aman (Node.js/Express) → Google Gemini / OpenAI. **API key tidak pernah ada di APK** |
+| AI | Backend aman (Node.js/Express) → Google Gemini / OpenAI, **atau** mode "API key langsung" (BYOK) yang diketik pengguna di HP. **API key tidak pernah ditanam di APK** |
 | Fallback | Parser lokal deterministik (tetap berfungsi 100% offline) |
 | Build | GitHub Actions → APK debug & release (artifact) |
 
@@ -187,8 +187,22 @@ ORDERLIST_KEY_PASSWORD
 
 ## 5. Konfigurasi AI yang aman
 
-**API key AI tidak boleh ditanam di APK.** Karena itu aplikasi hanya mengenal **URL backend**
-dan (opsional) **token aplikasi**. Backend kecil di folder `server/` yang menyimpan API key.
+Aplikasi punya **dua cara** memanggil AI. Kunci API **tidak pernah** ditanam di dalam APK —
+tidak ada satu baris pun kunci di source code.
+
+| Mode | Di mana kuncinya | Cocok untuk |
+|---|---|---|
+| **Backend aman** (disarankan) | di environment server (`server/.env` / Render) | toko dengan beberapa HP, kunci tidak pernah menyentuh perangkat |
+| **API key langsung** (BYOK) | diketik pengguna di **Pengaturan**, disimpan di penyimpanan privat aplikasi | pemakaian pribadi/cepat: tempel kunci, langsung jalan tanpa server |
+
+Keamanan mode BYOK:
+- kunci dikirim sebagai header `x-goog-api-key` (bukan di URL), jadi tidak muncul di log proxy/URL;
+- kunci **tidak** ikut Android cloud backup maupun transfer perangkat
+  (`res/xml/backup_rules.xml` & `data_extraction_rules.xml` mengecualikan file DataStore);
+- kunci tidak pernah ditulis ke file Excel, riwayat, atau log; UI hanya menampilkan bentuk tersamar
+  (`AIza••••••7890`) dan menyediakan tombol **Hapus**;
+- risikonya: siapa pun yang memegang HP yang tidak terkunci bisa memakai kuota kunci itu — karena
+  itu mode backend tetap disarankan untuk operasional toko.
 
 ### 5.1 Jalankan backend secara lokal
 ```bash
@@ -214,11 +228,21 @@ npm test             # 14 test
 Alternatif: Railway, Fly.io, VPS dengan `Dockerfile`, atau Vercel (`vercel.json` + `api/index.js`).
 
 ### 5.3 Hubungkan aplikasi
-1. Buka **Pengaturan → Backend AI**.
+
+**Mode backend:**
+1. Buka **Pengaturan → Sumber AI → Backend aman**.
 2. Isi **URL backend** (contoh `https://orderlist-ai.onrender.com`).
 3. Isi **Token aplikasi** (sama dengan `APP_TOKEN` di server).
 4. Tekan **Tes koneksi** → harus muncul "Terhubung. Provider: … Model: …".
-5. Matikan **Gunakan AI** bila ingin sepenuhnya offline (parser lokal).
+
+**Mode API key langsung (tanpa server):**
+1. Buka **Pengaturan → Sumber AI → API key langsung**.
+2. Tempel kunci dari [Google AI Studio](https://aistudio.google.com/apikey)
+   (tombol **Tempel dari clipboard**), model biarkan `gemini-2.0-flash`.
+3. Tekan **Tes kunci** → "Terhubung. Provider: gemini · Model: gemini-2.0-flash".
+4. Tekan **Hapus** kapan pun untuk menghapus kunci dari perangkat.
+
+**Keduanya:** matikan **Gunakan AI** bila ingin sepenuhnya offline (parser lokal).
 
 Kalau backend mati/kuota habis, aplikasi **tetap berjalan** memakai parser lokal dan
 menampilkan alasannya di halaman hasil.
@@ -295,7 +319,8 @@ Cakupan unit test:
 
 ## 8. Keamanan & privasi
 
-- Tidak ada API key AI di APK; hanya URL backend + token aplikasi.
+- Tidak ada API key AI di APK. Mode backend hanya menyimpan URL + token aplikasi; mode
+  API key langsung menyimpan kunci yang diketik pengguna di penyimpanan privat (di luar backup).
 - Backend: verifikasi token (`X-App-Token`), rate limit per IP, batas panjang teks,
   validasi ketat jawaban model, CORS terbatas.
 - Semua data pesanan tersimpan **lokal** di HP (Room). Tidak ada upload selain teks pesanan
@@ -311,6 +336,8 @@ Cakupan unit test:
 |---|---|
 | "Server AI sedang bermasalah" | Backend down/kuota habis. Aplikasi otomatis memakai parser lokal; cek `/health`. |
 | "Server menolak akses" | `APP_TOKEN` di server beda dengan token di Pengaturan. |
+| "API key Gemini tidak valid" | Kunci salah/terhapus. Buat baru di Google AI Studio, tempel ulang lewat **Pengaturan → API key langsung → Tempel dari clipboard**. |
+| "Kuota Gemini habis" | Batas gratis harian tercapai. Tunggu reset, ganti kunci/model, atau pakai mode backend. |
 | Qty bertanda `?` | Teks asli tidak menulis jumlah. Perbaiki manual — aplikasi tidak mengarang angka. |
 | Model terbaca "TANPA MODEL" | Pesanan muncul sebelum nama model di teks. Bisa dipindahkan ke model yang benar. |
 | Excel tidak bisa dibuka | Pastikan file terkirim utuh (bukan teks). Format `.xlsx`, kompatibel Excel & Google Sheets. |

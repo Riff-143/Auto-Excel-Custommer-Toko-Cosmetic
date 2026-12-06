@@ -65,11 +65,51 @@ data class AiHealthResponse(
     val version: String = "",
 )
 
-/** User editable AI configuration, stored locally (never a provider API key). */
+/** Where the AI call is sent. */
+enum class AiMode(val label: String, val description: String) {
+    /** Recommended: the provider key stays in the server environment. */
+    BACKEND("Backend aman", "API key disimpan di server, bukan di HP"),
+
+    /** Bring-your-own-key: the user pastes a Gemini key that stays on this device only. */
+    GEMINI_DIRECT("API key langsung", "Tempel API key Gemini, disimpan di HP ini saja"),
+}
+
+/**
+ * User editable AI configuration.
+ *
+ * `geminiKey` is only filled in [AiMode.GEMINI_DIRECT]; it is entered by the user, stored in this
+ * device's private storage and never compiled into the APK.
+ */
 data class AiConfig(
     val backendUrl: String = "",
     val appToken: String = "",
     val useAi: Boolean = true,
+    val mode: AiMode = AiMode.BACKEND,
+    val geminiKey: String = "",
+    val geminiModel: String = DEFAULT_GEMINI_MODEL,
 ) {
-    val isConfigured: Boolean get() = backendUrl.isNotBlank()
+    val isConfigured: Boolean
+        get() = when (mode) {
+            AiMode.BACKEND -> backendUrl.isNotBlank()
+            AiMode.GEMINI_DIRECT -> geminiKey.isNotBlank()
+        }
+
+    /** Short label for UI badges / the analysing screen. */
+    val sourceLabel: String
+        get() = when (mode) {
+            AiMode.BACKEND -> "Backend AI"
+            AiMode.GEMINI_DIRECT -> "Gemini · API key langsung"
+        }
+
+    /** Safe to show in the UI: never prints the whole key. */
+    val maskedKey: String
+        get() = when {
+            geminiKey.isBlank() -> ""
+            geminiKey.length <= 8 -> "•".repeat(geminiKey.length)
+            else -> "${geminiKey.take(4)}${"•".repeat(6)}${geminiKey.takeLast(4)}"
+        }
+
+    companion object {
+        const val DEFAULT_GEMINI_MODEL = "gemini-2.0-flash"
+    }
 }
